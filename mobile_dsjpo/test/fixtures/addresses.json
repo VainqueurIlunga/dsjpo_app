@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "label": "",
+        "full_name": "Grâce Demo",
+        "phone": "+243812345678",
+        "zone": 6,
+        "zone_detail": "Lubumbashi — Kampemba",
+        "neighborhood": "",
+        "street": "Av. de la Paix 10",
+        "landmark": "Près du marché",
+        "latitude": null,
+        "longitude": null,
+        "map_url": "",
+        "is_default": true
+    },
+    {
+        "id": 9,
+        "label": "Bureau",
+        "full_name": "Grâce Demo",
+        "phone": "+243812345678",
+        "zone": 6,
+        "zone_detail": "Lubumbashi — Kampemba",
+        "neighborhood": "",
+        "street": "Av. Mama Yemo 25",
+        "landmark": "Près de la poste",
+        "latitude": "-11.664700",
+        "longitude": "27.479400",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=-11.664700,27.479400",
+        "is_default": false
+    }
+]

@@ -1,0 +1,80 @@
+{% extends "storefront/base.html" %}
+{% load static storefront %}
+{% block title %}{{ product.name }} — DSJPO{% endblock %}
+{% block description %}{{ product.description|default:product.name|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ product.name }} — DSJPO{% endblock %}
+{% block og_image %}{% if product.image %}<meta property="og:image" content="{{ product.image }}">{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" aria-label="Fil d’Ariane" style="margin-top:26px"><a href="{% url 'storefront:catalog' %}">Boutique</a>{% for c in product.breadcrumb %}<span>›</span><a href="{% url 'storefront:category' c.slug %}">{{ c.name }}</a>{% endfor %}</nav>
+  <div class="product">
+    <div class="gallery{% if product.views %} has-3d is-3d{% endif %}">
+      {% if product.views %}
+      <div class="viewer-3d">
+        <div class="turntable" id="turntable" role="img" aria-label="{{ product.name }} en 3D : faites glisser pour la tourner"></div>
+        <p class="viewer-hint">Faites glisser pour tourner · choisissez une couleur</p>
+      </div>
+      <div class="view-switch" role="group" aria-label="Affichage">
+        <button type="button" data-mode="3d" aria-pressed="true">Vue 3D</button>
+        <button type="button" data-mode="photos" aria-pressed="false">Photos</button>
+      </div>
+      {% endif %}
+      <div class="gallery-main">
+        {% if product.images %}<img id="main-image" src="{{ product.images.0.image }}" alt="{{ product.name }}">{% elif product.image %}<img src="{{ product.image }}" alt="{{ product.name }}">{% else %}<span class="monogram" style="font-size:120px">{{ product.name|initials }}</span>{% endif %}
+      </div>
+      {% if product.images|length > 1 %}
+      <div class="thumbs">{% for img in product.images %}<button type="button" data-src="{{ img.image }}" data-color="{{ img.color|default:'' }}" aria-label="Photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ img.image }}" alt=""></button>{% endfor %}</div>
+      {% endif %}
+    </div>
+
+    <form class="buybox" method="post">
+      {% csrf_token %}
+      <span class="card-cat">{{ product.category.name }}</span>
+      <h1>{{ product.name }}</h1>
+      <div class="price{% if product.original_price %} is-promo{% endif %}" id="price"><span class="now">{% if price_varies %}<small class="muted" style="font-weight:600">À partir de </small>{% endif %}{{ product.price|money }}</span>{% if product.original_price %}<span class="was">{{ product.original_price|money }}</span>{% endif %}</div>
+
+      {% if product.colors %}
+      <fieldset class="option" style="border:0;padding:0;margin-inline:0">
+        <legend class="option-title">Couleur <span id="color-name">{% if product.colors|length == 1 %}{{ product.colors.0.name }}{% endif %}</span></legend>
+        <div class="colors">
+          {% for c in product.colors %}<input type="radio" name="color" id="color-{{ c.id }}" value="{{ c.id }}" data-name="{{ c.name }}"{% if product.colors|length == 1 %} checked{% endif %}><label for="color-{{ c.id }}" title="{{ c.name }}"><span style="background:{{ c.hex_code }}"></span><span class="sr-only">{{ c.name }}</span></label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+
+      {% if product.sizes %}
+      <fieldset class="option" style="border:0;padding:0;margin-inline:0">
+        <legend class="option-title">Taille <span id="size-name">{% if product.sizes|length == 1 %}{{ product.sizes.0.name }}{% endif %}</span></legend>
+        <div class="sizes">
+          {% for s in product.sizes %}<input type="radio" name="size" id="size-{{ s.id }}" value="{{ s.id }}" data-name="{{ s.name }}"{% if product.sizes|length == 1 %} checked{% endif %}><label for="size-{{ s.id }}">{{ s.name }}</label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+
+      <p class="stock-note" id="stock-note" role="status">{% if not product.in_stock %}Cette pièce est épuisée.{% endif %}</p>
+      <div class="buy-actions">
+        <button class="btn btn-primary" name="add" value="1"{% if not product.in_stock %} disabled{% endif %}>Ajouter au panier</button>
+        <button class="btn btn-ghost" name="buy_now" value="1"{% if not product.in_stock %} disabled{% endif %}>Acheter</button>
+      </div>
+
+      {% if product.description %}<div class="description"><p>{{ product.description|linebreaksbr }}</p></div>{% endif %}
+      <div class="reassurance">
+        <div>{% include "storefront/partials/icons.html" with name="truck" %}Livraison à domicile à {{ shop_city }}</div>
+        <div>{% include "storefront/partials/icons.html" with name="store" %}Retrait gratuit en boutique</div>
+        <div>{% include "storefront/partials/icons.html" with name="wallet" %}Paiement en francs congolais ou en dollars</div>
+      </div>
+    </form>
+  </div>
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head"><h2>Vous aimerez aussi</h2></div>
+    <div class="grid">{% for p in related %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{{ variants|json_script:"variants-data" }}
+{% if product.views %}{{ product.views|json_script:"views-data" }}{% endif %}
+{% endblock %}
+{% block extra_head %}{% if product.views %}<link rel="stylesheet" href="{% static 'storefront/css/turntable.css' %}">{% endif %}{% endblock %}
+{% block scripts %}{% if product.views %}<script src="{% static 'storefront/js/turntable.js' %}" defer></script>{% endif %}<script src="{% static 'storefront/js/product.js' %}" defer></script>{% endblock %}

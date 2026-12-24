@@ -1,0 +1,82 @@
+{% load dsjpo_admin l10n %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bon de livraison {{ order.reference }} — DSJPO</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2433; margin: 0; padding: 32px; }
+  .sheet { max-width: 760px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 14px; border-bottom: 3px solid; border-image: linear-gradient(90deg, #1240a0, #f7931e) 1; }
+  .brand { font-size: 28px; font-weight: 800; letter-spacing: .3em; color: #1240a0; }
+  .signature { font-style: italic; font-size: 12px; color: #5d6880; margin-top: 4px; }
+  h1 { font-size: 18px; margin: 0; text-align: right; }
+  .meta { color: #5d6880; font-size: 13px; text-align: right; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+  .box { border: 1px solid #d3dae6; border-radius: 10px; padding: 14px 16px; }
+  .box h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #5d6880; margin: 0 0 8px; }
+  .box p { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #e6eaf2; text-align: left; font-size: 14px; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #5d6880; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { border: 0; padding: 4px 6px; }
+  tfoot tr.total td { font-weight: 700; font-size: 16px; border-top: 2px solid #0a1f44; padding-top: 8px; }
+  .map-qr { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .map-qr svg { width: 96px; height: 96px; }
+  .map-qr p { font-size: 12px; color: #5d6880; }
+  .cash { margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: #fff3e0; color: #8a4b00; font-weight: 700; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; font-size: 13px; color: #5d6880; }
+  .sign div { border-top: 1px solid #d3dae6; padding-top: 6px; }
+  .print { position: fixed; top: 16px; right: 16px; padding: 8px 16px; border: 0; border-radius: 8px; background: #1240a0; color: #fff; font-weight: 600; cursor: pointer; }
+  @media print { .print { display: none; } body { padding: 0; } }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Imprimer</button>
+<div class="sheet">
+  <header>
+    <div><div class="brand">DSJPO</div><div class="signature">De rien, je suis partie, j’ai osé.</div></div>
+    <div><h1>Bon de livraison</h1><div class="meta">{{ order.reference }} · commandé le {{ order.created_at|date:"d/m/Y H:i" }}</div></div>
+  </header>
+
+  <div class="grid">
+    <div class="box">
+      <h2>Destinataire</h2>
+      <p><strong>{{ order.recipient_name }}</strong></p>
+      <p>{{ order.recipient_phone }}</p>
+    </div>
+    <div class="box">
+      <h2>{{ order.get_delivery_method_display }}</h2>
+      <p>{{ order.shipping_address }}</p>
+      {% if order.shipping_landmark %}<p>Repère : {{ order.shipping_landmark }}</p>{% endif %}
+      {% if qr_svg %}<div class="map-qr">{{ qr_svg }}<p>Scannez pour l’itinéraire<br><small>{{ order.delivery_latitude|unlocalize }}, {{ order.delivery_longitude|unlocalize }}</small></p></div>{% endif %}
+      {% if order.customer_note %}<p>Note : {{ order.customer_note }}</p>{% endif %}
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Article</th><th>Référence</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for item in order.items.all %}
+      <tr><td>{{ item.product_name }}{% if item.variant_label %} — {{ item.variant_label }}{% endif %}</td><td>{{ item.sku }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.unit_price_cdf|cdf }}</td><td class="num">{{ item.line_total_cdf|cdf }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="4" class="num">Sous-total</td><td class="num">{{ order.subtotal_cdf|cdf }}</td></tr>
+      {% if order.discount_cdf %}<tr><td colspan="4" class="num">Réduction</td><td class="num">− {{ order.discount_cdf|cdf }}</td></tr>{% endif %}
+      <tr><td colspan="4" class="num">Livraison</td><td class="num">{{ order.shipping_fee_cdf|cdf }}</td></tr>
+      <tr class="total"><td colspan="4" class="num">Total</td><td class="num">{{ order.total_cdf|cdf }}</td></tr>
+      {% if order.currency != "CDF" %}<tr><td colspan="4" class="num">Payable en {{ order.currency }}</td><td class="num">{{ order.amount_due|money:order.currency }}</td></tr>{% endif %}
+    </tfoot>
+  </table>
+
+  {% if collect_cash %}
+  <div class="cash">À encaisser à la remise : {{ order.amount_due|money:order.currency }} en espèces.</div>
+  {% endif %}
+
+  <div class="sign"><div>Remis par</div><div>Reçu par le client (nom et signature)</div></div>
+  <p class="meta" style="text-align:left;margin-top:24px">Imprimé le {{ printed_at|date:"d/m/Y à H:i" }}</p>
+</div>
+</body>
+</html>

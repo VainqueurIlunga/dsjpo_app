@@ -1,0 +1,97 @@
+{
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+        {
+            "id": 3,
+            "name": "Sac Indépendance",
+            "slug": "sac-independance",
+            "category": {
+                "id": 6,
+                "name": "Sacs",
+                "slug": "sacs"
+            },
+            "price": {
+                "amount": "84000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": true,
+            "image": null,
+            "colors": [
+                {
+                    "id": 1,
+                    "name": "Noir",
+                    "hex_code": "#111111"
+                },
+                {
+                    "id": 3,
+                    "name": "Orange",
+                    "hex_code": "#F7931E"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "Chemise Ose",
+            "slug": "chemise-ose",
+            "category": {
+                "id": 5,
+                "name": "Chemises",
+                "slug": "chemises"
+            },
+            "price": {
+                "amount": "28000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": false,
+            "image": null,
+            "colors": [
+                {
+                    "id": 4,
+                    "name": "Blanc",
+                    "hex_code": "#FFFFFF"
+                },
+                {
+                    "id": 2,
+                    "name": "Bleu DSJPO",
+                    "hex_code": "#1240A0"
+                }
+            ]
+        },
+        {
+            "id": 1,
+            "name": "Robe Audace",
+            "slug": "robe-audace",
+            "category": {
+                "id": 4,
+                "name": "Robes",
+                "slug": "robes"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": true,
+            "image": null,
+            "colors": [
+                {
+                    "id": 2,
+                    "name": "Bleu DSJPO",
+                    "hex_code": "#1240A0"
+                },
+                {
+                    "id": 1,
+                    "name": "Noir",
+                    "hex_code": "#111111"
+                }
+            ]
+        }
+    ]
+}

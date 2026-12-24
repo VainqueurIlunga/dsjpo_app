@@ -1,0 +1,72 @@
+{% load static storefront %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DSJPO — Mode & accessoires pour celles et ceux qui osent{% endblock %}</title>
+  <meta name="description" content="{% block description %}DSJPO, boutique de mode et d’accessoires à {{ shop_city }}. De rien, je suis partie, j’ai osé. Livraison à domicile, retrait gratuit, paiement en CDF ou en USD.{% endblock %}">
+  <meta name="theme-color" content="#0a1f44">
+  <meta property="og:site_name" content="DSJPO">
+  <meta property="og:title" content="{% block og_title %}DSJPO{% endblock %}">
+  {% block og_image %}{% endblock %}
+  <link rel="preload" href="{% static 'storefront/fonts/Montserrat-700.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'storefront/css/site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% block announce %}<div class="announce">Livraison à {{ shop_city }} · Retrait gratuit en boutique · Paiement en <strong>CDF</strong> ou en <strong>USD</strong></div>{% endblock %}
+  <header class="site-header">
+    <div class="container header-row">
+      <details class="mobile-menu">
+        <summary aria-label="Menu">{% include "storefront/partials/icons.html" with name="menu" %}</summary>
+        <nav class="mobile-panel" aria-label="Menu mobile">
+          <form action="{% url 'storefront:catalog' %}" role="search"><input type="search" name="q" placeholder="Rechercher une pièce…" aria-label="Rechercher"></form>
+          {% for c in menu_categories %}<a href="{% url 'storefront:category' c.slug %}">{{ c.name }}</a>{% endfor %}
+          <a href="{% url 'storefront:catalog' %}">Toute la boutique</a>
+          <a href="{% url 'storefront:vitrine' %}">La vitrine 3D</a>
+        </nav>
+      </details>
+      <a class="brand" href="{% url 'storefront:home' %}" aria-label="DSJPO, accueil">DSJPO<span class="brand-dot"></span></a>
+      <nav class="main-nav" aria-label="Univers">
+        {% for c in menu_categories %}<a href="{% url 'storefront:category' c.slug %}"{% if category.slug == c.slug %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+        <a href="{% url 'storefront:catalog' %}">Nouveautés</a>
+        <a href="{% url 'storefront:vitrine' %}"{% if request.resolver_match.url_name == 'vitrine' %} aria-current="page"{% endif %}>La vitrine</a>
+      </nav>
+      <form class="header-search" action="{% url 'storefront:catalog' %}" role="search">
+        {% include "storefront/partials/icons.html" with name="search" %}
+        <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Rechercher une pièce…" aria-label="Rechercher">
+      </form>
+      <div class="header-actions">
+        <form class="currency-switch" method="post" action="{% url 'storefront:currency' %}" aria-label="Monnaie d’affichage">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button name="currency" value="CDF" aria-pressed="{% if currency == 'CDF' %}true{% else %}false{% endif %}">CDF</button>
+          <button name="currency" value="USD" aria-pressed="{% if currency == 'USD' %}true{% else %}false{% endif %}">USD</button>
+        </form>
+        <a class="icon-link" href="{% url 'storefront:account' %}" aria-label="Mon compte">{% include "storefront/partials/icons.html" with name="user" %}<span class="label">{% if user.is_authenticated %}{{ user.first_name|default:"Compte" }}{% else %}Connexion{% endif %}</span></a>
+        <a class="icon-link" href="{% url 'storefront:cart' %}" aria-label="Panier, {{ cart_count }} article{{ cart_count|pluralize }}">{% include "storefront/partials/icons.html" with name="bag" %}{% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}</a>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}<ul class="messages container">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="{% url 'storefront:home' %}">DSJPO<span class="brand-dot"></span></a>
+          <p class="footer-signature">De rien, je suis partie, j’ai osé.</p>
+          <p>Mode & accessoires pour celles et ceux qui osent entreprendre et affirmer leur style.</p>
+        </div>
+        <div><h3>Boutique</h3><ul>{% for c in menu_categories %}<li><a href="{% url 'storefront:category' c.slug %}">{{ c.name }}</a></li>{% endfor %}<li><a href="{% url 'storefront:catalog' %}">Nouveautés</a></li></ul></div>
+        <div><h3>Service</h3><ul><li>Livraison à domicile à {{ shop_city }}</li><li>Retrait gratuit en boutique</li><li>Paiement en CDF ou en USD</li></ul></div>
+        <div><h3>Mon compte</h3><ul><li><a href="{% url 'storefront:account' %}">Mes commandes</a></li><li><a href="{% url 'storefront:cart' %}">Mon panier</a></li>{% if not user.is_authenticated %}<li><a href="{% url 'storefront:register' %}">Créer un compte</a></li>{% endif %}</ul></div>
+      </div>
+      <div class="footer-bottom"><span>© DSJPO · <a href="{% url 'storefront:legal_terms' %}">CGV</a> · <a href="{% url 'storefront:legal_privacy' %}">Confidentialité</a> · <a href="{% url 'storefront:legal_notice' %}">Mentions légales</a> · <a href="{% url 'storefront:account_deletion_info' %}">Supprimer mon compte</a></span><span>De rien, je suis partie, j’ai osé.</span></div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

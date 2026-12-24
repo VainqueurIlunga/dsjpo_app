@@ -1,0 +1,3375 @@
+openapi: 3.0.3
+info:
+  title: API DSJPO
+  version: 1.0.0
+  description: |-
+    API centrale de DSJPO — De rien, je suis partie, j’ai osé.
+
+    Seule source de vérité pour les prix, stocks, commandes, remises et paiements : l'application mobile et le site web affichent ce que renvoie l'API et ne calculent jamais un montant.
+
+    **Authentification** : `POST /api/v1/auth/token/` puis en-tête `Authorization: Bearer <access>`. Le jeton d'accès dure 15 minutes ; le renouveler avec `/api/v1/auth/token/refresh/`.
+
+    **Monnaie** : les prix sont en francs congolais (CDF). Ajouter `?currency=USD` pour les voir en dollars ; la conversion est faite par le serveur avec le taux en vigueur. Un montant est toujours `{"amount": "56000.00", "currency": "CDF"}`.
+
+    **Parcours d'achat** : panier → `POST /api/v1/orders/preview/` (montants exacts) → `POST /api/v1/orders/` (commande + paiement) → suivi avec `GET /api/v1/orders/{reference}/`.
+
+    **Erreurs** : code 400 avec un objet `{champ: [messages]}` en français ; 401 non connecté ; 403 non autorisé ; 404 introuvable ; 409 conflit ; 429 trop de tentatives.
+paths:
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      description: Vérifie que l'API et la base de données répondent.
+      summary: État du service
+      tags:
+      - Système
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: |-
+        Takes a token and blacklists it. Must be used with the
+        `rest_framework_simplejwt.token_blacklist` app installed.
+      summary: Déconnexion (invalide le jeton de rafraîchissement)
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklistRequest'
+        required: true
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: v1_auth_me_retrieve
+      summary: Profil de l'utilisateur connecté
+      tags:
+      - Authentification
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: v1_auth_me_update
+      summary: Modifier son profil
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_auth_me_partial_update
+      summary: Modifier partiellement son profil
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/me/delete/:
+    post:
+      operationId: v1_auth_me_delete_create
+      summary: Supprimer mon compte
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/password/:
+    post:
+      operationId: v1_auth_me_password_create
+      description: |-
+        Change le mot de passe, déconnecte tous les autres appareils
+        et renvoie de nouveaux jetons pour l'appareil courant.
+      summary: Changer son mot de passe
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: v1_auth_password_reset_create
+      description: Répond toujours de la même façon, que l'adresse soit inscrite ou
+        non.
+      summary: 'Mot de passe oublié : recevoir un lien par e-mail'
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          description: No response body
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      description: Crée un compte client et renvoie directement les jetons de connexion.
+      summary: Créer un compte client
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+  /api/v1/auth/token/:
+    post:
+      operationId: v1_auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      summary: Connexion (e-mail + mot de passe)
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      summary: Renouveler le jeton d'accès
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/cart/:
+    get:
+      operationId: v1_cart_retrieve
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Contenu du panier
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Panier
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+    delete:
+      operationId: v1_cart_destroy
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Vider le panier
+      tags:
+      - Panier
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/cart/items/:
+    post:
+      operationId: v1_cart_items_create
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Ajouter un article
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Panier
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+  /api/v1/cart/items/{id}/:
+    patch:
+      operationId: v1_cart_items_partial_update
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Changer la quantité
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Panier
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+    delete:
+      operationId: v1_cart_items_destroy
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Retirer un article
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Panier
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/cart/merge/:
+    post:
+      operationId: v1_cart_merge_create
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Fusionner le panier invité après connexion
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Panier
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergeResult'
+          description: ''
+  /api/v1/catalog/categories/:
+    get:
+      operationId: v1_catalog_categories_list
+      summary: Arbre des catégories
+      tags:
+      - Catalogue — catégories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryTree'
+          description: ''
+    post:
+      operationId: v1_catalog_categories_create
+      summary: Créer une catégorie (équipe)
+      tags:
+      - Catalogue — catégories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryWrite'
+          description: ''
+  /api/v1/catalog/categories/{slug}/:
+    get:
+      operationId: v1_catalog_categories_retrieve
+      summary: Détail d'une catégorie
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+        required: true
+      tags:
+      - Catalogue — catégories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDetail'
+          description: ''
+    put:
+      operationId: v1_catalog_categories_update
+      summary: Modifier une catégorie (équipe)
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+        required: true
+      tags:
+      - Catalogue — catégories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryWrite'
+          description: ''
+    patch:
+      operationId: v1_catalog_categories_partial_update
+      summary: Modifier partiellement une catégorie (équipe)
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+        required: true
+      tags:
+      - Catalogue — catégories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryWrite'
+          description: ''
+    delete:
+      operationId: v1_catalog_categories_destroy
+      summary: Supprimer une catégorie vide (équipe)
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+        required: true
+      tags:
+      - Catalogue — catégories
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/catalog/colors/:
+    get:
+      operationId: v1_catalog_colors_list
+      summary: Couleurs disponibles (filtres)
+      tags:
+      - Catalogue — produits
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Color'
+          description: ''
+  /api/v1/catalog/products/:
+    get:
+      operationId: v1_catalog_products_list
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Rechercher des produits
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        description: Slug ; inclut les sous-catégories.
+      - in: query
+        name: color
+        schema:
+          type: integer
+        description: Identifiant de couleur.
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+          nullable: true
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+          nullable: true
+      - in: query
+        name: max_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        description: En CDF.
+      - in: query
+        name: min_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        description: En CDF.
+      - in: query
+        name: ordering
+        schema:
+          enum:
+          - newest
+          - price
+          - -price
+          - name
+          type: string
+          default: newest
+          minLength: 1
+        description: |-
+          * `newest` - newest
+          * `price` - price
+          * `-price` - -price
+          * `name` - name
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: Recherche dans le nom et la description.
+      - in: query
+        name: size
+        schema:
+          type: integer
+        description: Identifiant de taille.
+      tags:
+      - Catalogue — produits
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductListList'
+          description: ''
+  /api/v1/catalog/products/{slug}/:
+    get:
+      operationId: v1_catalog_products_retrieve
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Fiche produit
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: Identifiant d'URL
+        required: true
+      tags:
+      - Catalogue — produits
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+          description: ''
+  /api/v1/catalog/showcase/:
+    get:
+      operationId: v1_catalog_showcase_retrieve
+      description: Pièces mises en scène en 3D, avec leurs photos détourées (face
+        et, si elle existe, dos). La fiche complète (tailles, variantes) se charge
+        avec `GET /catalog/products/{slug}/`.
+      summary: Vitrine 3D (looks, portant, apesanteur)
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Catalogue — produits
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+          description: ''
+  /api/v1/catalog/sizes/:
+    get:
+      operationId: v1_catalog_sizes_list
+      summary: Tailles disponibles (filtres)
+      tags:
+      - Catalogue — produits
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Size'
+          description: ''
+  /api/v1/currency/rate/:
+    get:
+      operationId: v1_currency_rate_retrieve
+      summary: Taux de change USD → CDF en vigueur
+      tags:
+      - Monnaie
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRate'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: v1_orders_list
+      summary: Mes commandes
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - Commandes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderListList'
+          description: ''
+    post:
+      operationId: v1_orders_create
+      summary: Passer commande (à partir du panier)
+      tags:
+      - Commandes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{reference}/:
+    get:
+      operationId: v1_orders_retrieve
+      summary: Détail et suivi d'une commande
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+          title: Numéro
+        required: true
+      tags:
+      - Commandes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{reference}/cancel/:
+    post:
+      operationId: v1_orders_cancel_create
+      summary: Annuler ma commande
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+          title: Numéro
+        required: true
+      tags:
+      - Commandes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{reference}/pay/:
+    post:
+      operationId: v1_orders_pay_create
+      summary: Payer (ou réessayer de payer) une commande en attente
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+          title: Numéro
+        required: true
+      tags:
+      - Commandes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayOrderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayOrderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayOrderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{reference}/payment-proof/:
+    post:
+      operationId: v1_orders_payment_proof_create
+      summary: Envoyer la capture d'un paiement Mobile Money
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+          title: Numéro
+        required: true
+      tags:
+      - Commandes
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentProofSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/preview/:
+    post:
+      operationId: v1_orders_preview_create
+      summary: 'Devis : montants exacts avant de commander'
+      tags:
+      - Commandes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/payments/methods/:
+    get:
+      operationId: v1_payments_methods_list
+      summary: Moyens de paiement disponibles
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+      tags:
+      - Paiements
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethod'
+          description: ''
+  /api/v1/payments/mobile-money-accounts/:
+    get:
+      operationId: v1_payments_mobile_money_accounts_list
+      summary: Numéros Mobile Money DSJPO (paiement avec capture)
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+      tags:
+      - Paiements
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManualPaymentAccount'
+          description: ''
+  /api/v1/payments/webhooks/{provider}/:
+    post:
+      operationId: v1_payments_webhooks_create
+      description: Reçoit les notifications des prestataires (appel serveur à serveur).
+      summary: Notification d'un prestataire (webhook)
+      parameters:
+      - in: path
+        name: provider
+        schema:
+          type: string
+        required: true
+      tags:
+      - Paiements
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/promotions/:
+    get:
+      operationId: v1_promotions_list
+      summary: Promotions en cours (bannières)
+      tags:
+      - Promotions
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalogPromotion'
+          description: ''
+  /api/v1/promotions/coupons/check/:
+    post:
+      operationId: v1_promotions_coupons_check_create
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Vérifier un code promo sur mon panier
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Promotions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponCheckRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CouponCheckRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CouponCheckRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponCheckResult'
+          description: ''
+  /api/v1/shipping/addresses/:
+    get:
+      operationId: v1_shipping_addresses_list
+      summary: Mes adresses
+      tags:
+      - Livraison
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: v1_shipping_addresses_create
+      summary: Ajouter une adresse
+      tags:
+      - Livraison
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/shipping/addresses/{id}/:
+    get:
+      operationId: v1_shipping_addresses_retrieve
+      summary: Détail d'une adresse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) adresse.
+        required: true
+      tags:
+      - Livraison
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    put:
+      operationId: v1_shipping_addresses_update
+      summary: Modifier une adresse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) adresse.
+        required: true
+      tags:
+      - Livraison
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    patch:
+      operationId: v1_shipping_addresses_partial_update
+      summary: Modifier partiellement une adresse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) adresse.
+        required: true
+      tags:
+      - Livraison
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: v1_shipping_addresses_destroy
+      summary: Supprimer une adresse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) adresse.
+        required: true
+      tags:
+      - Livraison
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/shipping/pickup-points/:
+    get:
+      operationId: v1_shipping_pickup_points_list
+      summary: Points de retrait (gratuits)
+      tags:
+      - Livraison
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PickupPoint'
+          description: ''
+  /api/v1/shipping/zones/:
+    get:
+      operationId: v1_shipping_zones_list
+      description: Ajoute `prices` (PriceContext) au contexte des serializers, selon
+        ?currency=.
+      summary: Zones desservies et frais de livraison
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - CDF
+          - USD
+        description: Monnaie d'affichage des prix (CDF par défaut).
+      tags:
+      - Livraison
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliveryZone'
+          description: ''
+components:
+  schemas:
+    AddItemRequest:
+      type: object
+      properties:
+        variant:
+          type: integer
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 1
+      required:
+      - variant
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          type: string
+          title: Libellé
+          description: 'Ex. : Maison, Bureau.'
+          maxLength: 50
+        full_name:
+          type: string
+          title: Destinataire
+          maxLength: 150
+        phone:
+          type: string
+          title: Téléphone
+          pattern: ^\+[1-9]\d{7,14}$
+          maxLength: 16
+        zone:
+          type: integer
+        zone_detail:
+          type: string
+          readOnly: true
+        neighborhood:
+          type: string
+          title: Quartier
+          maxLength: 100
+        street:
+          type: string
+          title: Avenue / rue et numéro
+          maxLength: 200
+        landmark:
+          type: string
+          title: Point de repère
+          description: 'Ex. : en face de l''église…'
+          maxLength: 200
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        map_url:
+          type: string
+          readOnly: true
+        is_default:
+          type: boolean
+          title: Adresse par défaut
+      required:
+      - full_name
+      - id
+      - map_url
+      - phone
+      - street
+      - zone
+      - zone_detail
+    AddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          title: Libellé
+          description: 'Ex. : Maison, Bureau.'
+          maxLength: 50
+        full_name:
+          type: string
+          minLength: 1
+          title: Destinataire
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          title: Téléphone
+          pattern: ^\+[1-9]\d{7,14}$
+          maxLength: 16
+        zone:
+          type: integer
+        neighborhood:
+          type: string
+          title: Quartier
+          maxLength: 100
+        street:
+          type: string
+          minLength: 1
+          title: Avenue / rue et numéro
+          maxLength: 200
+        landmark:
+          type: string
+          title: Point de repère
+          description: 'Ex. : en face de l''église…'
+          maxLength: 200
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        is_default:
+          type: boolean
+          title: Adresse par défaut
+      required:
+      - full_name
+      - phone
+      - street
+      - zone
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        tokens:
+          $ref: '#/components/schemas/TokenPair'
+      required:
+      - tokens
+      - user
+    BlankEnum:
+      enum:
+      - ''
+    Cart:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        items_count:
+          type: integer
+        subtotal:
+          $ref: '#/components/schemas/Money'
+        can_checkout:
+          type: boolean
+      required:
+      - can_checkout
+      - items
+      - items_count
+      - subtotal
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        variant:
+          type: integer
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        product:
+          allOf:
+          - $ref: '#/components/schemas/CartProduct'
+          readOnly: true
+        size:
+          allOf:
+          - $ref: '#/components/schemas/Size'
+          readOnly: true
+          nullable: true
+        color:
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          readOnly: true
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+          title: Quantité
+        unit_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        original_unit_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        line_total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        issue:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Raison pour laquelle la ligne ne peut pas être commandée.
+      required:
+      - color
+      - id
+      - issue
+      - line_total
+      - original_unit_price
+      - product
+      - quantity
+      - size
+      - sku
+      - unit_price
+      - variant
+    CartProduct:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        image:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - image
+      - name
+      - slug
+    CatalogPromotion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          description: 'Ex. : Soldes de fin d''année.'
+          maxLength: 100
+        percent_off:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Remise (%)
+        starts_at:
+          type: string
+          format: date-time
+          title: Début
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Fin
+          description: 'Laisser vide : sans date de fin.'
+      required:
+      - id
+      - name
+      - percent_off
+    CategoryDetail:
+      type: object
+      description: Catégorie + fil d'Ariane (ancêtres), pour la page d'une catégorie.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          readOnly: true
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre d'affichage
+        is_active:
+          type: boolean
+          title: Visible
+          description: Une catégorie masquée masque aussi ses sous-catégories.
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        breadcrumb:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+      required:
+      - breadcrumb
+      - children
+      - id
+      - name
+      - parent
+    CategorySummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+      required:
+      - id
+      - name
+    CategoryTree:
+      type: object
+      description: Catégorie avec ses sous-catégories imbriquées (lecture).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          readOnly: true
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre d'affichage
+        is_active:
+          type: boolean
+          title: Visible
+          description: Une catégorie masquée masque aussi ses sous-catégories.
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - children
+      - id
+      - name
+      - parent
+    CategoryWrite:
+      type: object
+      description: Création / modification par l'équipe DSJPO.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          nullable: true
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre d'affichage
+        is_active:
+          type: boolean
+          title: Visible
+          description: Une catégorie masquée masque aussi ses sous-catégories.
+      required:
+      - id
+      - name
+    CategoryWriteRequest:
+      type: object
+      description: Création / modification par l'équipe DSJPO.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          nullable: true
+        description:
+          type: string
+        image:
+          type: string
+          format: binary
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre d'affichage
+        is_active:
+          type: boolean
+          title: Visible
+          description: Une catégorie masquée masque aussi ses sous-catégories.
+      required:
+      - name
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - current_password
+      - new_password
+    CheckoutRequest:
+      type: object
+      properties:
+        delivery_method:
+          $ref: '#/components/schemas/DeliveryMethodEnum'
+        address:
+          type: integer
+          description: Adresse (livraison à domicile).
+        pickup_point:
+          type: integer
+          description: Point de retrait.
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        recipient_phone:
+          type: string
+          minLength: 1
+          pattern: ^\+[1-9]\d{7,14}$
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          default: CDF
+          description: |-
+            Monnaie de paiement.
+
+            * `CDF` - Franc congolais
+            * `USD` - Dollar américain
+        coupon:
+          type: string
+          description: Code promo.
+          maxLength: 40
+        note:
+          type: string
+          maxLength: 1000
+        payment_method:
+          type: string
+          minLength: 1
+          description: Code d'un moyen de paiement (voir /payments/methods/).
+      required:
+      - delivery_method
+      - payment_method
+    Color:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Couleur
+          maxLength: 40
+        hex_code:
+          type: string
+          title: Code couleur
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+      required:
+      - hex_code
+      - id
+      - name
+    CouponCheckRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - code
+    CouponCheckResult:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        discount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Remise sur le panier actuel.
+      required:
+      - code
+      - description
+      - discount
+    CurrencyEnum:
+      enum:
+      - CDF
+      - USD
+      type: string
+      description: |-
+        * `CDF` - Franc congolais
+        * `USD` - Dollar américain
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+    DeliveryMethodEnum:
+      enum:
+      - home
+      - pickup
+      type: string
+      description: |-
+        * `home` - Livraison à domicile
+        * `pickup` - Retrait en point de retrait
+    DeliveryZone:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        city:
+          type: string
+          title: Ville
+          maxLength: 80
+        name:
+          type: string
+          title: Commune / zone
+          maxLength: 80
+        fee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        min_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Délai minimum (jours)
+        max_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Délai maximum (jours)
+      required:
+      - city
+      - fee
+      - id
+      - name
+    ExchangeRate:
+      type: object
+      properties:
+        cdf_per_usd:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          title: 1 USD = … CDF
+        effective_from:
+          type: string
+          format: date-time
+          title: Applicable à partir du
+      required:
+      - cdf_per_usd
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    KindEnum:
+      enum:
+      - photo
+      - front
+      - back
+      type: string
+      description: |-
+        * `photo` - Photo
+        * `front` - Détourée — face
+        * `back` - Détourée — dos
+    Look:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        image:
+          type: string
+          readOnly: true
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowcaseProduct'
+          readOnly: true
+      required:
+      - id
+      - image
+      - name
+      - products
+    ManualPaymentAccount:
+      type: object
+      properties:
+        operator:
+          allOf:
+          - $ref: '#/components/schemas/OperatorEnum'
+          title: Opérateur
+        operator_label:
+          type: string
+        number:
+          type: string
+          title: Numéro
+          pattern: ^\+[1-9]\d{7,14}$
+          maxLength: 16
+        account_name:
+          type: string
+          title: Nom du compte
+          description: Nom affiché par l'opérateur lors de l'envoi.
+          maxLength: 100
+      required:
+      - account_name
+      - number
+      - operator
+      - operator_label
+    MergeRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddItemRequest'
+      required:
+      - items
+    MergeResult:
+      type: object
+      properties:
+        cart:
+          $ref: '#/components/schemas/Cart'
+        skipped:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - cart
+      - skipped
+    Money:
+      type: object
+      description: Montant dans la monnaie demandée (CDF par défaut, USD sur demande).
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+      required:
+      - amount
+      - currency
+    OperatorEnum:
+      enum:
+      - mpesa
+      - airtel
+      - orange
+      - afrimoney
+      type: string
+      description: |-
+        * `mpesa` - M-Pesa (Vodacom)
+        * `airtel` - Airtel Money
+        * `orange` - Orange Money
+        * `afrimoney` - Afrimoney (Africell)
+    OrderDetail:
+      type: object
+      properties:
+        reference:
+          type: string
+          readOnly: true
+          title: Numéro
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Statut
+        status_label:
+          type: string
+          readOnly: true
+        payment_status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          title: Paiement
+        payment_status_label:
+          type: string
+          readOnly: true
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        amount_due:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        items_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        subtotal:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        discount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        shipping_fee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Monnaie de paiement
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+          title: Taux utilisé (1 USD = … CDF)
+        delivery_method:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryMethodEnum'
+          title: Mode de livraison
+        delivery_method_label:
+          type: string
+          readOnly: true
+        recipient_name:
+          type: string
+          title: Destinataire
+          maxLength: 150
+        recipient_phone:
+          type: string
+          title: Téléphone
+          maxLength: 16
+        shipping_address:
+          type: string
+          title: Adresse
+          maxLength: 500
+        shipping_landmark:
+          type: string
+          title: Point de repère
+          maxLength: 200
+        delivery_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          title: Latitude
+        delivery_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          title: Longitude
+        map_url:
+          type: string
+          readOnly: true
+          description: Lien Google Maps de la position de livraison (vide si aucune).
+        customer_note:
+          type: string
+          title: Note du client
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: À payer avant
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Payée le
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Livrée le
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Annulée le
+        can_cancel:
+          type: boolean
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusChange'
+          readOnly: true
+      required:
+      - amount_due
+      - can_cancel
+      - created_at
+      - delivery_method
+      - delivery_method_label
+      - discount
+      - history
+      - items
+      - items_count
+      - map_url
+      - payment_status_label
+      - payments
+      - recipient_name
+      - recipient_phone
+      - reference
+      - shipping_fee
+      - status_label
+      - subtotal
+      - total
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product_name:
+          type: string
+          title: Produit
+          maxLength: 150
+        variant_label:
+          type: string
+          title: Variante
+          maxLength: 100
+        sku:
+          type: string
+          maxLength: 64
+        quantity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Quantité
+        unit_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        original_unit_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        line_total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - original_unit_price
+      - product_name
+      - quantity
+      - sku
+      - unit_price
+    OrderList:
+      type: object
+      properties:
+        reference:
+          type: string
+          readOnly: true
+          title: Numéro
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Statut
+        status_label:
+          type: string
+          readOnly: true
+        payment_status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          title: Paiement
+        payment_status_label:
+          type: string
+          readOnly: true
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        amount_due:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        items_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+      required:
+      - amount_due
+      - created_at
+      - items_count
+      - payment_status_label
+      - reference
+      - status_label
+      - total
+    OrderStatusChange:
+      type: object
+      properties:
+        to_status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Nouveau statut
+        label:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date
+      required:
+      - created_at
+      - label
+      - to_status
+    OrderStatusEnum:
+      enum:
+      - pending
+      - confirmed
+      - processing
+      - shipped
+      - ready_for_pickup
+      - delivered
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - En attente de paiement
+        * `confirmed` - Confirmée
+        * `processing` - En préparation
+        * `shipped` - En cours de livraison
+        * `ready_for_pickup` - Prête au retrait
+        * `delivered` - Livrée
+        * `cancelled` - Annulée
+    PaginatedOrderListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderList'
+    PaginatedProductListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductList'
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PatchedAddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          title: Libellé
+          description: 'Ex. : Maison, Bureau.'
+          maxLength: 50
+        full_name:
+          type: string
+          minLength: 1
+          title: Destinataire
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          title: Téléphone
+          pattern: ^\+[1-9]\d{7,14}$
+          maxLength: 16
+        zone:
+          type: integer
+        neighborhood:
+          type: string
+          title: Quartier
+          maxLength: 100
+        street:
+          type: string
+          minLength: 1
+          title: Avenue / rue et numéro
+          maxLength: 200
+        landmark:
+          type: string
+          title: Point de repère
+          description: 'Ex. : en face de l''église…'
+          maxLength: 200
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        is_default:
+          type: boolean
+          title: Adresse par défaut
+    PatchedCategoryWriteRequest:
+      type: object
+      description: Création / modification par l'équipe DSJPO.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 100
+        slug:
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          oneOf:
+          - type: string
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: string
+          title: Identifiant d'URL
+          description: Laisser vide pour le générer à partir du nom.
+          nullable: true
+        description:
+          type: string
+        image:
+          type: string
+          format: binary
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre d'affichage
+        is_active:
+          type: boolean
+          title: Visible
+          description: Une catégorie masquée masque aussi ses sous-catégories.
+    PatchedUpdateItemRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+    PatchedUserRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 16
+          - type: string
+            maxLength: 0
+    PayOrderRequest:
+      type: object
+      properties:
+        payment_method:
+          type: string
+          minLength: 1
+      required:
+      - payment_method
+    Payment:
+      type: object
+      properties:
+        reference:
+          type: string
+          readOnly: true
+          title: Référence DSJPO
+          description: Transmise au prestataire pour retrouver le paiement.
+        method:
+          type: string
+        method_label:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          title: Statut
+        status_label:
+          type: string
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        checkout_url:
+          title: Lien de paiement
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        instructions:
+          type: string
+        failure_reason:
+          type: string
+          title: Motif d'échec
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Terminé le
+        requires_proof:
+          type: boolean
+          readOnly: true
+          description: 'Mobile Money manuel : une capture du paiement est attendue.'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManualPaymentAccount'
+          readOnly: true
+          description: Numéros DSJPO sur lesquels envoyer le paiement.
+        latest_proof:
+          allOf:
+          - $ref: '#/components/schemas/PaymentProof'
+          nullable: true
+          readOnly: true
+      required:
+      - accounts
+      - amount
+      - created_at
+      - latest_proof
+      - method
+      - method_label
+      - reference
+      - requires_proof
+      - status_label
+    PaymentMethod:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        online:
+          type: boolean
+          description: 'False : paiement en espèces à la remise.'
+        currencies:
+          type: array
+          items:
+            type: string
+      required:
+      - code
+      - currencies
+      - description
+      - label
+      - online
+    PaymentProof:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentProofStatusEnum'
+          title: Statut
+        status_label:
+          type: string
+        operator:
+          allOf:
+          - $ref: '#/components/schemas/OperatorEnum'
+          title: Opérateur
+        operator_label:
+          type: string
+        transaction_reference:
+          type: string
+          title: Référence de transaction
+          maxLength: 60
+        rejection_reason:
+          type: string
+          title: Motif du refus
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Envoyée le
+      required:
+      - created_at
+      - operator
+      - operator_label
+      - status_label
+      - transaction_reference
+    PaymentProofStatusEnum:
+      enum:
+      - submitted
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `submitted` - En vérification
+        * `accepted` - Acceptée
+        * `rejected` - Refusée
+    PaymentProofSubmitRequest:
+      type: object
+      properties:
+        operator:
+          $ref: '#/components/schemas/OperatorEnum'
+        transaction_reference:
+          type: string
+          minLength: 1
+          description: Référence reçue par SMS après l'envoi.
+          maxLength: 60
+        sender_phone:
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+          - type: string
+            maxLength: 0
+        image:
+          type: string
+          format: binary
+          description: Capture d'écran du paiement (JPEG, PNG ou WEBP, 5 Mo max).
+      required:
+      - image
+      - operator
+      - transaction_reference
+    PaymentStatusEnum:
+      enum:
+      - unpaid
+      - paid
+      - refund_due
+      - refunded
+      type: string
+      description: |-
+        * `unpaid` - Non payée
+        * `paid` - Payée
+        * `refund_due` - Remboursement à effectuer
+        * `refunded` - Remboursée
+    PickupPoint:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        city:
+          type: string
+          title: Ville
+          maxLength: 80
+        address:
+          type: string
+          title: Adresse
+          maxLength: 255
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 16
+          - type: string
+            maxLength: 0
+        opening_hours:
+          type: string
+          title: Horaires
+          maxLength: 150
+      required:
+      - address
+      - city
+      - id
+      - name
+    ProductDetail:
+      type: object
+      description: Prix affichés dans la monnaie demandée, calculés par le serveur.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        slug:
+          title: Identifiant d'URL
+          oneOf:
+          - type: string
+            maxLength: 170
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+          description: Prix le plus bas parmi les variantes.
+        original_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          title: Mis en avant
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        colors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Color'
+          readOnly: true
+        description:
+          type: string
+        breadcrumb:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Size'
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+          readOnly: true
+        views:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+          description: Vues 3D par coloris (photos détourées), vide si aucune.
+      required:
+      - breadcrumb
+      - category
+      - colors
+      - id
+      - image
+      - images
+      - in_stock
+      - name
+      - original_price
+      - price
+      - sizes
+      - variants
+      - views
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Type
+          description: |-
+            Détourée = PNG sur fond transparent, pour la vitrine 3D. Le dos permet le demi-tour complet.
+
+            * `photo` - Photo
+            * `front` - Détourée — face
+            * `back` - Détourée — dos
+        alt_text:
+          type: string
+          title: Texte alternatif
+          maxLength: 150
+        color:
+          type: integer
+          nullable: true
+          title: Couleur montrée
+          description: Permet d'afficher les bonnes photos quand le client choisit
+            une couleur.
+      required:
+      - id
+      - image
+    ProductList:
+      type: object
+      description: Prix affichés dans la monnaie demandée, calculés par le serveur.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        slug:
+          title: Identifiant d'URL
+          oneOf:
+          - type: string
+            maxLength: 170
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+          description: Prix le plus bas parmi les variantes.
+        original_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          title: Mis en avant
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        colors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Color'
+          readOnly: true
+      required:
+      - category
+      - colors
+      - id
+      - image
+      - in_stock
+      - name
+      - original_price
+      - price
+    ProductVariant:
+      type: object
+      description: Prix affichés dans la monnaie demandée, calculés par le serveur.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sku:
+          type: string
+          title: Référence (SKU)
+          description: Laisser vide pour la générer automatiquement.
+          maxLength: 64
+        size:
+          allOf:
+          - $ref: '#/components/schemas/Size'
+          readOnly: true
+        color:
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          readOnly: true
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+        original_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+      required:
+      - color
+      - id
+      - in_stock
+      - original_price
+      - price
+      - size
+    Quote:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
+        subtotal:
+          $ref: '#/components/schemas/Money'
+        discount:
+          $ref: '#/components/schemas/Money'
+        shipping_fee:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+        amount_due:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Montant à payer dans la monnaie choisie.
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - amount_due
+      - discount
+      - exchange_rate
+      - lines
+      - shipping_fee
+      - subtotal
+      - total
+    QuoteLine:
+      type: object
+      properties:
+        variant:
+          type: integer
+        quantity:
+          type: integer
+        unit_price:
+          $ref: '#/components/schemas/Money'
+        line_total:
+          $ref: '#/components/schemas/Money'
+      required:
+      - line_total
+      - quantity
+      - unit_price
+      - variant
+    QuoteRequestRequest:
+      type: object
+      properties:
+        delivery_method:
+          $ref: '#/components/schemas/DeliveryMethodEnum'
+        address:
+          type: integer
+          description: Adresse (livraison à domicile).
+        pickup_point:
+          type: integer
+          description: Point de retrait.
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        recipient_phone:
+          type: string
+          minLength: 1
+          pattern: ^\+[1-9]\d{7,14}$
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          default: CDF
+          description: |-
+            Monnaie de paiement.
+
+            * `CDF` - Franc congolais
+            * `USD` - Dollar américain
+        coupon:
+          type: string
+          description: Code promo.
+          maxLength: 40
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - delivery_method
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Adresse e-mail
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          minLength: 1
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          title: Nom
+          maxLength: 150
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 16
+          - type: string
+            maxLength: 0
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+    Showcase:
+      type: object
+      properties:
+        looks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Look'
+        rack:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowcaseProduct'
+          description: Vêtements du portant.
+        floating:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowcaseProduct'
+          description: Pièces en apesanteur (accessoires, chaussures).
+      required:
+      - floating
+      - looks
+      - rack
+    ShowcaseEnum:
+      enum:
+      - rack
+      - floating
+      type: string
+      description: |-
+        * `` - Aucune
+        * `rack` - Portant (vêtements suspendus)
+        * `floating` - En apesanteur (accessoires, chaussures)
+    ShowcaseProduct:
+      type: object
+      description: Prix affichés dans la monnaie demandée, calculés par le serveur.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 150
+        slug:
+          title: Identifiant d'URL
+          oneOf:
+          - type: string
+            maxLength: 170
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          readOnly: true
+          description: Prix le plus bas parmi les variantes.
+        original_price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          nullable: true
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          title: Mis en avant
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        colors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Color'
+          readOnly: true
+        showcase:
+          title: Présentation 3D
+          description: |-
+            Place le produit dans la vitrine 3D. Il faut au moins une photo « détourée — face ».
+
+            * `` - Aucune
+            * `rack` - Portant (vêtements suspendus)
+            * `floating` - En apesanteur (accessoires, chaussures)
+          oneOf:
+          - $ref: '#/components/schemas/ShowcaseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        views:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowcaseView'
+          readOnly: true
+      required:
+      - category
+      - colors
+      - id
+      - image
+      - in_stock
+      - name
+      - original_price
+      - price
+      - views
+    ShowcaseView:
+      type: object
+      properties:
+        color:
+          allOf:
+          - $ref: '#/components/schemas/Color'
+          nullable: true
+          description: Couleur montrée ; null = toutes les couleurs.
+        front:
+          type: string
+          format: uri
+          description: Photo détourée de face (PNG transparent).
+        back:
+          type: string
+          format: uri
+          nullable: true
+          description: 'Photo détourée de dos : permet le demi-tour complet.'
+        tint:
+          type: string
+          nullable: true
+          description: 'Aperçu : pas encore de photo de ce coloris. Afficher la photo
+            d''un coloris clair teintée de cette couleur (#RRGGBB) et le signaler
+            au client (« Aperçu du coloris »).'
+      required:
+      - back
+      - color
+      - front
+      - tint
+    Size:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Taille
+          description: 'Ex. : S, M, L, 38, Taille unique.'
+          maxLength: 30
+      required:
+      - id
+      - name
+    TokenBlacklistRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    TokenPair:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Adresse e-mail
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 16
+          - type: string
+            maxLength: 0
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+      required:
+      - date_joined
+      - email
+      - id
+    UserRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        phone:
+          title: Téléphone
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 16
+          - type: string
+            maxLength: 0
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Authentification
+- name: Catalogue — catégories
+- name: Catalogue — produits
+- name: Monnaie
+- name: Panier
+- name: Livraison
+- name: Commandes
+- name: Paiements
+- name: Promotions
+- name: Système

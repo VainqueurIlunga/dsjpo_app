@@ -1,0 +1,40 @@
+{% extends "storefront/base.html" %}
+{% load static l10n %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'storefront/vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block scripts %}
+<script src="{% static 'storefront/vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'storefront/js/address_map.js' %}" defer></script>
+{% endblock %}
+{% block title %}Nouvelle adresse — DSJPO{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px">
+  <div class="page-head"><h1>Nouvelle adresse</h1><p class="muted">Le livreur vous appellera au numéro indiqué.</p></div>
+  <form method="post" class="form-grid">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <div class="form-grid two">
+      <div class="field"><label for="full_name">Destinataire</label><input id="full_name" name="full_name" value="{{ values.full_name|default:'' }}" required>{% if errors.full_name %}<p class="error">{{ errors.full_name|join:" " }}</p>{% endif %}</div>
+      <div class="field"><label for="phone">Téléphone</label><input id="phone" name="phone" value="{{ values.phone|default:'' }}" required>{% if errors.phone %}<p class="error">{{ errors.phone|join:" " }}</p>{% endif %}</div>
+    </div>
+    <div class="field"><label for="zone">Commune / zone</label><select id="zone" name="zone" required><option value="">Choisir…</option>{% load storefront %}{% for z in zones %}<option value="{{ z.id }}"{% if values.zone|stringformat:"s" == z.id|stringformat:"s" %} selected{% endif %}>{{ z.name }}, {{ z.city }} — {{ z.fee|money }}</option>{% endfor %}</select>{% if errors.zone %}<p class="error">{{ errors.zone|join:" " }}</p>{% endif %}</div>
+    <div class="field"><label for="street">Avenue / rue et numéro</label><input id="street" name="street" value="{{ values.street|default:'' }}" required>{% if errors.street %}<p class="error">{{ errors.street|join:" " }}</p>{% endif %}</div>
+    <div class="form-grid two">
+      <div class="field"><label for="neighborhood">Quartier (facultatif)</label><input id="neighborhood" name="neighborhood" value="{{ values.neighborhood|default:'' }}"></div>
+      <div class="field"><label for="label">Nom de l’adresse (facultatif)</label><input id="label" name="label" value="{{ values.label|default:'' }}" placeholder="Maison, Bureau…"></div>
+    </div>
+    <div class="field"><label for="landmark">Point de repère (facultatif)</label><input id="landmark" name="landmark" value="{{ values.landmark|default:'' }}" placeholder="Ex. : en face de l’église, près du marché…"></div>
+    <div class="field">
+      <label>Position sur la carte (facultatif, mais très utile au livreur)</label>
+      <input type="hidden" id="latitude" name="latitude" value="{{ values.latitude|default:''|unlocalize }}">
+      <input type="hidden" id="longitude" name="longitude" value="{{ values.longitude|default:''|unlocalize }}">
+      <div class="map-tools" hidden>
+        <button type="button" class="btn btn-ghost" id="locate">Utiliser ma position actuelle</button>
+        <button type="button" class="remove" id="clear-position">Retirer la position</button>
+      </div>
+      <div id="map" class="address-map" hidden data-lat="{{ map_center.0|unlocalize }}" data-lng="{{ map_center.1|unlocalize }}"></div>
+      <p class="help" id="map-help">Touchez la carte pour placer le repère sur votre porte, ou utilisez votre position actuelle.</p>
+      {% if errors.latitude %}<p class="error">{{ errors.latitude|join:" " }}</p>{% endif %}
+    </div>
+    <button class="btn btn-primary">Enregistrer l’adresse</button>
+  </form>
+</div>
+{% endblock %}

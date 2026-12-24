@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bleu nuit DSJPO : fond de l'icône et de l'écran de démarrage. -->
+    <color name="ic_launcher_background">#0A1F44</color>
+    <color name="splash_background">#0A1F44</color>
+</resources>

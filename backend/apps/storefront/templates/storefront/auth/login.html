@@ -1,0 +1,20 @@
+{% extends "storefront/base.html" %}
+{% block title %}Connexion — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth">
+    <span class="eyebrow">— Bon retour</span>
+    <h1>Connexion</h1>
+    <p class="muted">Retrouvez votre panier et suivez vos commandes.</p>
+    <form method="post" class="form-grid" style="margin-top:24px">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<p class="form-error">E-mail ou mot de passe incorrect.</p>{% endif %}
+      <div class="field"><label for="id_username">Adresse e-mail</label><input id="id_username" name="username" type="email" autocomplete="email" value="{{ form.username.value|default:'' }}" required></div>
+      <div class="field"><label for="id_password">Mot de passe</label><input id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+      <p style="margin:-4px 0 0;text-align:right"><a class="link" href="{% url 'storefront:password_forgot' %}" style="font-size:14px">Mot de passe oublié ?</a></p>
+      <button class="btn btn-primary btn-block">Se connecter</button>
+    </form>
+    <p style="text-align:center;margin-top:20px">Pas encore de compte ? <a class="link" href="{% url 'storefront:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Créer un compte</a></p>
+  </div>
+</div>
+{% endblock %}

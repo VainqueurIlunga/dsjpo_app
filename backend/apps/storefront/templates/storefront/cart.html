@@ -1,0 +1,46 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block title %}Panier — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Votre panier</h1></div>
+  {% if cart.items %}
+  <div class="layout-2">
+    <div>
+      {% for line in cart.items %}
+      <div class="line">
+        <a class="thumb" href="{% url 'storefront:product' line.product.slug %}">{% if line.product.image %}<img src="{{ line.product.image }}" alt="{{ line.product.name }}">{% else %}<span class="monogram">{{ line.product.name|initials }}</span>{% endif %}</a>
+        <div>
+          <a class="line-name" href="{% url 'storefront:product' line.product.slug %}">{{ line.product.name }}</a>
+          <div class="muted">{% if line.color %}{{ line.color.name }}{% endif %}{% if line.color and line.size %} · {% endif %}{% if line.size %}Taille {{ line.size.name }}{% endif %}</div>
+          <div class="price{% if line.original_unit_price %} is-promo{% endif %}"><span class="now">{{ line.unit_price|money }}</span>{% if line.original_unit_price %}<span class="was">{{ line.original_unit_price|money }}</span>{% endif %}</div>
+          {% if line.issue %}<div class="line-issue">{{ line.issue }}</div>{% endif %}
+          <form method="post" class="qty" aria-label="Quantité">
+            {% csrf_token %}<input type="hidden" name="item" value="{{ line.id }}">
+            <button name="quantity" value="{{ line.quantity|add:-1 }}" {% if line.quantity <= 1 %}disabled{% endif %} aria-label="Diminuer">−</button>
+            <span>{{ line.quantity }}</span>
+            <button name="quantity" value="{{ line.quantity|add:1 }}" aria-label="Augmenter">+</button>
+          </form>
+          <form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ line.id }}"><button class="remove" name="action" value="remove">Retirer</button></form>
+        </div>
+        <div class="line-total">{{ line.line_total|money }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="panel sticky">
+      <h2>Récapitulatif</h2>
+      <div class="summary-row"><span>Sous-total ({{ cart.items_count }} article{{ cart.items_count|pluralize }})</span><strong>{{ cart.subtotal|money }}</strong></div>
+      <p class="muted" style="font-size:13.5px">Livraison, codes promo et paiement à l’étape suivante.</p>
+      {% if cart.can_checkout %}
+        <a class="btn btn-primary btn-block" href="{% url 'storefront:checkout' %}">Commander</a>
+      {% else %}
+        <span class="btn btn-block is-disabled">Corrigez votre panier pour commander</span>
+      {% endif %}
+      <p style="text-align:center;margin:14px 0 0"><a class="link" href="{% url 'storefront:catalog' %}">Continuer mes achats</a></p>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty"><h2>Votre panier est vide</h2><p class="muted">Osez : nos nouveautés n’attendent que vous.</p><p><a class="btn btn-primary" href="{% url 'storefront:catalog' %}">Découvrir la boutique</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}

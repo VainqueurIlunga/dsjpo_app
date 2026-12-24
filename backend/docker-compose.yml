@@ -1,0 +1,23 @@
+name: dsjpo
+
+# Base PostgreSQL de développement (port 5433 pour ne pas gêner un PostgreSQL local).
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dsjpo
+      POSTGRES_USER: dsjpo
+      POSTGRES_PASSWORD: dsjpo
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsjpo -d dsjpo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

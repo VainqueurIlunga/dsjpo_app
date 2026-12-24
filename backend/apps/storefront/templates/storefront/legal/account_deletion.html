@@ -1,0 +1,15 @@
+{% extends "storefront/legal/base_legal.html" %}
+{% block title %}Supprimer son compte — DSJPO{% endblock %}
+{% block legal_title %}Supprimer votre compte DSJPO{% endblock %}
+{% block updated %}{% now "j F Y" %}{% endblock %}
+{% block legal_body %}
+<h2>Dans l’application</h2>
+<p>Ouvrez <strong>Compte</strong>, puis <strong>Supprimer mon compte</strong>, et confirmez avec votre mot de passe.</p>
+<h2>Sur le site</h2>
+<p>Connectez-vous, puis ouvrez <a class="link" href="{% url 'storefront:account_delete' %}">Mon compte › Supprimer mon compte</a>.</p>
+<h2>Ce qui est supprimé</h2>
+<p>Vos nom, prénom, adresse e-mail, téléphone, adresses de livraison (et leurs positions GPS) et votre panier. Vous ne pourrez plus vous connecter.</p>
+<h2>Ce qui est conservé</h2>
+<p>Les commandes déjà passées et leurs justificatifs de paiement, de façon détachée de votre compte, pour nos obligations comptables ([durée à compléter]). Si vous n’avez jamais commandé, rien n’est conservé.</p>
+<p>Besoin d’aide ? [e-mail de contact].</p>
+{% endblock %}

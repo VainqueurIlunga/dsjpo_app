@@ -1,0 +1,715 @@
+{
+    "id": 24,
+    "name": "T-shirt Signature",
+    "slug": "t-shirt-signature",
+    "category": {
+        "id": 14,
+        "name": "T-shirts & sweats",
+        "slug": "t-shirts-sweats"
+    },
+    "price": {
+        "amount": "35000.00",
+        "currency": "CDF"
+    },
+    "original_price": null,
+    "in_stock": true,
+    "is_featured": false,
+    "image": "http://127.0.0.1:8001/media/products/t-shirt-signature-1.png",
+    "colors": [
+        {
+            "id": 17,
+            "name": "Bleu ciel",
+            "hex_code": "#8EC5F0"
+        },
+        {
+            "id": 13,
+            "name": "Marron",
+            "hex_code": "#7B4A2A"
+        },
+        {
+            "id": 1,
+            "name": "Noir",
+            "hex_code": "#111111"
+        },
+        {
+            "id": 3,
+            "name": "Orange",
+            "hex_code": "#F7931E"
+        },
+        {
+            "id": 12,
+            "name": "Rose poudr\u00e9",
+            "hex_code": "#E8A6A8"
+        },
+        {
+            "id": 5,
+            "name": "Rouge",
+            "hex_code": "#C8102E"
+        },
+        {
+            "id": 18,
+            "name": "\u00c9cru",
+            "hex_code": "#EFE8D8"
+        }
+    ],
+    "description": "T-shirt en coton \u00e9pais, coupe droite, monogramme DSJPO brod\u00e9 sur le c\u0153ur. L'essentiel qui affirme.",
+    "breadcrumb": [
+        {
+            "id": 2,
+            "name": "Homme",
+            "slug": "homme"
+        },
+        {
+            "id": 14,
+            "name": "T-shirts & sweats",
+            "slug": "t-shirts-sweats"
+        }
+    ],
+    "images": [
+        {
+            "id": 33,
+            "image": "http://127.0.0.1:8001/media/products/t-shirt-signature-1.png",
+            "kind": "front",
+            "alt_text": "T-shirt Signature",
+            "color": 1
+        },
+        {
+            "id": 34,
+            "image": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "kind": "front",
+            "alt_text": "T-shirt Signature",
+            "color": 18
+        },
+        {
+            "id": 35,
+            "image": "http://127.0.0.1:8001/media/products/t-shirt-signature-3.jpg",
+            "kind": "photo",
+            "alt_text": "T-shirt Signature",
+            "color": null
+        }
+    ],
+    "sizes": [
+        {
+            "id": 1,
+            "name": "S"
+        },
+        {
+            "id": 2,
+            "name": "M"
+        },
+        {
+            "id": 3,
+            "name": "L"
+        },
+        {
+            "id": 4,
+            "name": "XL"
+        }
+    ],
+    "variants": [
+        {
+            "id": 95,
+            "sku": "T-SHIRT-SIGNATURE-S-NOIR",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 99,
+            "sku": "T-SHIRT-SIGNATURE-S-ECRU",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 18,
+                "name": "\u00c9cru",
+                "hex_code": "#EFE8D8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 103,
+            "sku": "T-SHIRT-SIGNATURE-S-BLEU-CIEL",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 17,
+                "name": "Bleu ciel",
+                "hex_code": "#8EC5F0"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 107,
+            "sku": "T-SHIRT-SIGNATURE-S-ROSE-POUDRE",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 12,
+                "name": "Rose poudr\u00e9",
+                "hex_code": "#E8A6A8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 111,
+            "sku": "T-SHIRT-SIGNATURE-S-ROUGE",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 5,
+                "name": "Rouge",
+                "hex_code": "#C8102E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 115,
+            "sku": "T-SHIRT-SIGNATURE-S-MARRON",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 13,
+                "name": "Marron",
+                "hex_code": "#7B4A2A"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 119,
+            "sku": "T-SHIRT-SIGNATURE-S-ORANGE",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 3,
+                "name": "Orange",
+                "hex_code": "#F7931E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 96,
+            "sku": "T-SHIRT-SIGNATURE-M-NOIR",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 100,
+            "sku": "T-SHIRT-SIGNATURE-M-ECRU",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 18,
+                "name": "\u00c9cru",
+                "hex_code": "#EFE8D8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 104,
+            "sku": "T-SHIRT-SIGNATURE-M-BLEU-CIEL",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 17,
+                "name": "Bleu ciel",
+                "hex_code": "#8EC5F0"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 108,
+            "sku": "T-SHIRT-SIGNATURE-M-ROSE-POUDRE",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 12,
+                "name": "Rose poudr\u00e9",
+                "hex_code": "#E8A6A8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 112,
+            "sku": "T-SHIRT-SIGNATURE-M-ROUGE",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 5,
+                "name": "Rouge",
+                "hex_code": "#C8102E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 116,
+            "sku": "T-SHIRT-SIGNATURE-M-MARRON",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 13,
+                "name": "Marron",
+                "hex_code": "#7B4A2A"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 120,
+            "sku": "T-SHIRT-SIGNATURE-M-ORANGE",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 3,
+                "name": "Orange",
+                "hex_code": "#F7931E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 97,
+            "sku": "T-SHIRT-SIGNATURE-L-NOIR",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 101,
+            "sku": "T-SHIRT-SIGNATURE-L-ECRU",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 18,
+                "name": "\u00c9cru",
+                "hex_code": "#EFE8D8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 105,
+            "sku": "T-SHIRT-SIGNATURE-L-BLEU-CIEL",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 17,
+                "name": "Bleu ciel",
+                "hex_code": "#8EC5F0"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 109,
+            "sku": "T-SHIRT-SIGNATURE-L-ROSE-POUDRE",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 12,
+                "name": "Rose poudr\u00e9",
+                "hex_code": "#E8A6A8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 113,
+            "sku": "T-SHIRT-SIGNATURE-L-ROUGE",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 5,
+                "name": "Rouge",
+                "hex_code": "#C8102E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 117,
+            "sku": "T-SHIRT-SIGNATURE-L-MARRON",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 13,
+                "name": "Marron",
+                "hex_code": "#7B4A2A"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 121,
+            "sku": "T-SHIRT-SIGNATURE-L-ORANGE",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 3,
+                "name": "Orange",
+                "hex_code": "#F7931E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 98,
+            "sku": "T-SHIRT-SIGNATURE-XL-NOIR",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 102,
+            "sku": "T-SHIRT-SIGNATURE-XL-ECRU",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 18,
+                "name": "\u00c9cru",
+                "hex_code": "#EFE8D8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 106,
+            "sku": "T-SHIRT-SIGNATURE-XL-BLEU-CIEL",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 17,
+                "name": "Bleu ciel",
+                "hex_code": "#8EC5F0"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 110,
+            "sku": "T-SHIRT-SIGNATURE-XL-ROSE-POUDRE",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 12,
+                "name": "Rose poudr\u00e9",
+                "hex_code": "#E8A6A8"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 114,
+            "sku": "T-SHIRT-SIGNATURE-XL-ROUGE",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 5,
+                "name": "Rouge",
+                "hex_code": "#C8102E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 118,
+            "sku": "T-SHIRT-SIGNATURE-XL-MARRON",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 13,
+                "name": "Marron",
+                "hex_code": "#7B4A2A"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 122,
+            "sku": "T-SHIRT-SIGNATURE-XL-ORANGE",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 3,
+                "name": "Orange",
+                "hex_code": "#F7931E"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        }
+    ],
+    "views": [
+        {
+            "color": {
+                "id": 17,
+                "name": "Bleu ciel",
+                "hex_code": "#8EC5F0"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": "#8EC5F0"
+        },
+        {
+            "color": {
+                "id": 13,
+                "name": "Marron",
+                "hex_code": "#7B4A2A"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": "#7B4A2A"
+        },
+        {
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-1.png",
+            "back": null,
+            "tint": null
+        },
+        {
+            "color": {
+                "id": 3,
+                "name": "Orange",
+                "hex_code": "#F7931E"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": "#F7931E"
+        },
+        {
+            "color": {
+                "id": 12,
+                "name": "Rose poudr\u00e9",
+                "hex_code": "#E8A6A8"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": "#E8A6A8"
+        },
+        {
+            "color": {
+                "id": 5,
+                "name": "Rouge",
+                "hex_code": "#C8102E"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": "#C8102E"
+        },
+        {
+            "color": {
+                "id": 18,
+                "name": "\u00c9cru",
+                "hex_code": "#EFE8D8"
+            },
+            "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+            "back": null,
+            "tint": null
+        }
+    ]
+}

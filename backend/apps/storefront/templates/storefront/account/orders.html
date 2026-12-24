@@ -1,0 +1,41 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block title %}Mon compte — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head" style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
+    <div><p class="muted" style="margin:0">Bonjour {{ user.first_name|default:"" }},</p><h1>Mon compte</h1></div>
+    <form method="post" action="{% url 'storefront:logout' %}">{% csrf_token %}<button class="btn btn-ghost">Se déconnecter</button></form>
+  </div>
+  <div class="layout-2" style="margin-top:20px">
+    <section>
+      <h2 style="font-size:22px;margin-bottom:16px">Mes commandes</h2>
+      {% if orders %}
+      <div class="orders">
+        {% for o in orders %}
+        <a class="order-row" href="{% url 'storefront:order' o.reference %}">
+          <div><strong>{{ o.reference }}</strong><div class="muted" style="font-size:13.5px">{{ o.created_at|isodate:"j F Y" }} · {{ o.items_count }} article{{ o.items_count|pluralize }}</div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="status {{ o.status }}">{{ o.status_label }}</span><span class="status {{ o.payment_status }}">{{ o.payment_status_label }}</span></div></div>
+          <strong>{{ o.amount_due|money }}</strong>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty"><h2>Aucune commande pour l’instant</h2><p><a class="btn btn-primary" href="{% url 'storefront:catalog' %}">Découvrir la boutique</a></p></div>
+      {% endif %}
+    </section>
+    <aside class="panel">
+      <h2>Mes adresses</h2>
+      {% for a in addresses %}
+      <div style="padding:12px 0;border-bottom:1px solid var(--line)">
+        <strong>{{ a.full_name }}</strong>{% if a.is_default %} <span class="status">Par défaut</span>{% endif %}
+        <div class="muted" style="font-size:13.5px">{{ a.as_text }} · {{ a.phone }}</div>
+        <form method="post" action="{% url 'storefront:address_delete' a.id %}">{% csrf_token %}<button class="remove">Supprimer</button></form>
+      </div>
+      {% empty %}<p class="muted">Aucune adresse.</p>{% endfor %}
+      <p style="margin-top:16px"><a class="btn btn-ghost btn-block" href="{% url 'storefront:address_new' %}">Ajouter une adresse</a></p>
+      <p style="margin-top:28px;font-size:13px"><a class="muted" style="text-decoration:underline" href="{% url 'storefront:account_delete' %}">Supprimer mon compte</a></p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

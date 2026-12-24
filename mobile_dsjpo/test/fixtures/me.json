@@ -1,0 +1,8 @@
+{
+    "id": 1,
+    "email": "demo.cliente@example.com",
+    "first_name": "Grâce",
+    "last_name": "Demo",
+    "phone": "+243812345678",
+    "date_joined": "2026-11-17T15:36:03.565328+01:00"
+}

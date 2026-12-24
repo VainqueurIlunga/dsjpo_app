@@ -1,0 +1,162 @@
+{
+    "id": 25,
+    "name": "Sweat \u00e0 capuche Signature",
+    "slug": "sweat-a-capuche-signature",
+    "category": {
+        "id": 14,
+        "name": "T-shirts & sweats",
+        "slug": "t-shirts-sweats"
+    },
+    "price": {
+        "amount": "65000.00",
+        "currency": "CDF"
+    },
+    "original_price": null,
+    "in_stock": true,
+    "is_featured": true,
+    "image": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+    "colors": [
+        {
+            "id": 1,
+            "name": "Noir",
+            "hex_code": "#111111"
+        }
+    ],
+    "description": "Sweat \u00e0 capuche molletonn\u00e9, poche kangourou, monogramme DSJPO brod\u00e9. Chaud, net, assur\u00e9.",
+    "breadcrumb": [
+        {
+            "id": 2,
+            "name": "Homme",
+            "slug": "homme"
+        },
+        {
+            "id": 14,
+            "name": "T-shirts & sweats",
+            "slug": "t-shirts-sweats"
+        }
+    ],
+    "images": [
+        {
+            "id": 36,
+            "image": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+            "kind": "front",
+            "alt_text": "Sweat \u00e0 capuche Signature",
+            "color": 1
+        },
+        {
+            "id": 37,
+            "image": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-2.jpg",
+            "kind": "photo",
+            "alt_text": "Sweat \u00e0 capuche Signature",
+            "color": null
+        }
+    ],
+    "sizes": [
+        {
+            "id": 1,
+            "name": "S"
+        },
+        {
+            "id": 2,
+            "name": "M"
+        },
+        {
+            "id": 3,
+            "name": "L"
+        },
+        {
+            "id": 4,
+            "name": "XL"
+        }
+    ],
+    "variants": [
+        {
+            "id": 123,
+            "sku": "SWEAT-A-CAPUCHE-SIGNATURE-S-NOIR",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "65000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 124,
+            "sku": "SWEAT-A-CAPUCHE-SIGNATURE-M-NOIR",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "65000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 125,
+            "sku": "SWEAT-A-CAPUCHE-SIGNATURE-L-NOIR",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "65000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 126,
+            "sku": "SWEAT-A-CAPUCHE-SIGNATURE-XL-NOIR",
+            "size": {
+                "id": 4,
+                "name": "XL"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "65000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        }
+    ],
+    "views": [
+        {
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "front": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+            "back": null,
+            "tint": null
+        }
+    ]
+}

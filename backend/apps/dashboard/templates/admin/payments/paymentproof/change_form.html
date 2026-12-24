@@ -1,0 +1,18 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+{% if can_review %}
+<div class="dsjpo-status-actions">
+  <div class="dsjpo-status-current"><strong>À vérifier :</strong>&nbsp;le montant et la référence correspondent-ils au SMS reçu sur le téléphone DSJPO ?</div>
+  <form method="post" action="{% url 'admin:payments_paymentproof_review' original.pk %}">
+    {% csrf_token %}<input type="hidden" name="decision" value="accept">
+    <button type="submit">Accepter : paiement reçu</button>
+  </form>
+  <form method="post" action="{% url 'admin:payments_paymentproof_review' original.pk %}" style="display:flex;gap:8px;align-items:center">
+    {% csrf_token %}<input type="hidden" name="decision" value="reject">
+    <input type="text" name="reason" required placeholder="Motif du refus (vu par le client)" style="min-width:260px">
+    <button type="submit" class="dsjpo-danger">Refuser</button>
+  </form>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

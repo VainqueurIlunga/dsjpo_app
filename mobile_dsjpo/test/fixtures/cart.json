@@ -1,0 +1,40 @@
+{
+    "items": [
+        {
+            "id": 14,
+            "variant": 1,
+            "sku": "ROBE-AUDACE-S-NOIR",
+            "product": {
+                "name": "Robe Audace",
+                "slug": "robe-audace",
+                "image": null
+            },
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "quantity": 1,
+            "unit_price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_unit_price": null,
+            "line_total": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "issue": null
+        }
+    ],
+    "items_count": 1,
+    "subtotal": {
+        "amount": "56000.00",
+        "currency": "CDF"
+    },
+    "can_checkout": true
+}

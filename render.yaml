@@ -1,0 +1,89 @@
+# Déploiement Render (Blueprint) — Render › New › Blueprint › ce dépôt.
+# Les valeurs « sync: false » sont saisies dans le tableau de bord Render (secrets).
+# Vérifiez les noms de plans dans le tableau de bord : Render les fait évoluer.
+
+envVarGroups:
+  - name: dsjpo-settings
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: SHOP_CITY
+        value: Lubumbashi
+      - key: TIME_ZONE
+        value: Africa/Lubumbashi
+      - key: PAYMENT_PROVIDERS
+        value: apps.payments.providers.cash.CashOnDeliveryProvider,apps.payments.providers.manual.ManualMobileMoneyProvider
+      # Adresse de l'administration : choisissez une adresse peu devinable, ex. gestion-7f3k/
+      - key: ADMIN_URL
+        sync: false
+      # Domaine personnalisé éventuel (séparés par des virgules), ex. dsjpo.cd,www.dsjpo.cd
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ""
+      - key: CSRF_TRUSTED_ORIGINS
+        value: ""
+      # Stockage des fichiers (Cloudflare R2 ou tout service compatible S3).
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: PRIVATE_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_CUSTOM_DOMAIN
+        sync: false
+      # E-mails (mot de passe oublié), ex. smtp+tls://identifiant:motdepasse@smtp-relay.brevo.com:587
+      - key: EMAIL_URL
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: DSJPO <no-reply@dsjpo.cd>
+
+databases:
+  - name: dsjpo-db
+    databaseName: dsjpo
+    user: dsjpo
+    region: frankfurt
+    plan: basic-256mb  # la base gratuite est supprimée au bout de 30 jours
+
+services:
+  - type: web
+    name: dsjpo
+    runtime: python
+    region: frankfurt
+    plan: starter  # l'offre gratuite s'endort après 15 min sans visite
+    rootDir: backend
+    buildCommand: pip install -r requirements/base.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput && python manage.py setup_roles
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --access-logfile -
+    healthCheckPath: /api/health/
+    envVars:
+      - fromGroup: dsjpo-settings
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dsjpo-db
+          property: connectionString
+
+  # Annule les commandes non payées dans le délai et remet le stock en vente.
+  - type: cron
+    name: dsjpo-expire-orders
+    runtime: python
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    schedule: "*/5 * * * *"
+    buildCommand: pip install -r requirements/base.txt
+    startCommand: python manage.py expire_orders
+    envVars:
+      - fromGroup: dsjpo-settings
+      - key: RENDER_EXTERNAL_HOSTNAME
+        value: cron.internal
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dsjpo-db
+          property: connectionString

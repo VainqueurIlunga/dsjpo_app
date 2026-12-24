@@ -1,0 +1,8 @@
+{% extends "storefront/base.html" %}
+{% block content %}
+<div class="container legal" style="max-width:820px">
+  <div class="page-head"><h1>{% block legal_title %}{% endblock %}</h1><p class="muted">Dernière mise à jour : {% block updated %}[À compléter]{% endblock %}</p></div>
+  <p class="messages" style="list-style:none;padding:0"><span style="display:block;padding:14px 18px;border-radius:14px;background:#fff3e0;color:#8a4b00;font-weight:600">Document type préparé pour DSJPO : les mentions entre crochets sont à compléter et l’ensemble doit être validé par un juriste avant la mise en ligne.</span></p>
+  <div class="legal-body">{% block legal_body %}{% endblock %}</div>
+</div>
+{% endblock %}

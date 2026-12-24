@@ -1,0 +1,326 @@
+/* Thème DSJPO pour l'administration Django.
+   Bleu dominant, orange pour attirer l'œil, dégradé bleu→orange avec parcimonie. */
+
+:root,
+html[data-theme="light"] {
+  --dsjpo-blue: #1240a0;
+  --dsjpo-blue-dark: #0e3584;
+  --dsjpo-navy: #0a1f44;
+  --dsjpo-orange: #f7931e;
+  --dsjpo-gradient: linear-gradient(90deg, #1240a0, #f7931e);
+  --dsjpo-card-bg: #ffffff;
+  --dsjpo-card-shadow: 0 1px 2px rgba(10, 31, 68, .06), 0 4px 16px rgba(10, 31, 68, .04);
+  --dsjpo-radius: 12px;
+
+  --dsjpo-success-bg: #e6f6ec; --dsjpo-success-fg: #1b6b3a;
+  --dsjpo-warning-bg: #fff3e0; --dsjpo-warning-fg: #8a4b00;
+  --dsjpo-danger-bg: #fdecec;  --dsjpo-danger-fg: #a12222;
+  --dsjpo-info-bg: #e8eefa;    --dsjpo-info-fg: #1240a0;
+  --dsjpo-muted-bg: #eef0f4;   --dsjpo-muted-fg: #4a5468;
+  --dsjpo-brand-bg: #fff1e0;   --dsjpo-brand-fg: #9a4d00;
+
+  --primary: #1240a0;
+  --secondary: #0a1f44;
+  --accent: #f7931e;
+  --primary-fg: #ffffff;
+
+  --body-fg: #1d2433;
+  --body-bg: #f6f8fc;
+  --body-quiet-color: #5d6880;
+  --body-medium-color: #364055;
+  --body-loud-color: #0a1f44;
+
+  --header-color: #c9d5ee;
+  --header-branding-color: #ffffff;
+  --header-bg: #0a1f44;
+  --header-link-color: #ffffff;
+
+  --breadcrumbs-fg: #5d6880;
+  --breadcrumbs-link-fg: #1240a0;
+  --breadcrumbs-bg: #ffffff;
+
+  --link-fg: #1240a0;
+  --link-hover-color: #0a2e7a;
+  --link-selected-fg: #1240a0;
+
+  --hairline-color: #e6eaf2;
+  --border-color: #d3dae6;
+
+  --darkened-bg: #f1f4fa;
+  --selected-bg: #e8eefa;
+  --selected-row: #fff4e5;
+
+  --button-fg: #ffffff;
+  --button-bg: #1240a0;
+  --button-hover-bg: #0e3584;
+  --default-button-bg: #0a1f44;
+  --default-button-hover-bg: #1240a0;
+  --close-button-bg: #5d6880;
+  --close-button-hover-bg: #364055;
+  --object-tools-bg: #1240a0;
+  --object-tools-hover-bg: #0e3584;
+
+  --font-family-primary: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dsjpo-card-bg: #111a2c;
+    --dsjpo-card-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    --dsjpo-success-bg: #12341f; --dsjpo-success-fg: #7fd9a0;
+    --dsjpo-warning-bg: #3a2a12; --dsjpo-warning-fg: #ffc27a;
+    --dsjpo-danger-bg: #3b1616;  --dsjpo-danger-fg: #ff9a9a;
+    --dsjpo-info-bg: #16223a;    --dsjpo-info-fg: #8db0ff;
+    --dsjpo-muted-bg: #1c2638;   --dsjpo-muted-fg: #a9b3c7;
+    --dsjpo-brand-bg: #3a2a12;   --dsjpo-brand-fg: #ffad52;
+
+    --primary: #1b3a7a; --primary-fg: #f2f5fb;
+    --body-fg: #e6eaf2; --body-bg: #0b1220;
+    --body-quiet-color: #a9b3c7; --body-medium-color: #c9d1e0; --body-loud-color: #ffffff;
+    --header-bg: #070d18;
+    --breadcrumbs-bg: #0f1828; --breadcrumbs-fg: #a9b3c7; --breadcrumbs-link-fg: #8db0ff;
+    --link-fg: #8db0ff; --link-hover-color: #b5cbff; --link-selected-fg: #8db0ff;
+    --hairline-color: #1c2638; --border-color: #2a3650;
+    --darkened-bg: #111a2c; --selected-bg: #16223a; --selected-row: #3a2a12;
+    --button-bg: #2a55c4; --button-hover-bg: #3b66d6;
+    --default-button-bg: #2a55c4; --default-button-hover-bg: #3b66d6;
+    --object-tools-bg: #2a55c4; --object-tools-hover-bg: #3b66d6;
+    color-scheme: dark;
+  }
+}
+
+html[data-theme="dark"] {
+  --dsjpo-card-bg: #111a2c;
+  --dsjpo-card-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --dsjpo-success-bg: #12341f; --dsjpo-success-fg: #7fd9a0;
+  --dsjpo-warning-bg: #3a2a12; --dsjpo-warning-fg: #ffc27a;
+  --dsjpo-danger-bg: #3b1616;  --dsjpo-danger-fg: #ff9a9a;
+  --dsjpo-info-bg: #16223a;    --dsjpo-info-fg: #8db0ff;
+  --dsjpo-muted-bg: #1c2638;   --dsjpo-muted-fg: #a9b3c7;
+  --dsjpo-brand-bg: #3a2a12;   --dsjpo-brand-fg: #ffad52;
+
+  --primary: #1b3a7a; --primary-fg: #f2f5fb;
+  --body-fg: #e6eaf2; --body-bg: #0b1220;
+  --body-quiet-color: #a9b3c7; --body-medium-color: #c9d1e0; --body-loud-color: #ffffff;
+  --header-bg: #070d18;
+  --breadcrumbs-bg: #0f1828; --breadcrumbs-fg: #a9b3c7; --breadcrumbs-link-fg: #8db0ff;
+  --link-fg: #8db0ff; --link-hover-color: #b5cbff; --link-selected-fg: #8db0ff;
+  --hairline-color: #1c2638; --border-color: #2a3650;
+  --darkened-bg: #111a2c; --selected-bg: #16223a; --selected-row: #3a2a12;
+  --button-bg: #2a55c4; --button-hover-bg: #3b66d6;
+  --default-button-bg: #2a55c4; --default-button-hover-bg: #3b66d6;
+  --object-tools-bg: #2a55c4; --object-tools-hover-bg: #3b66d6;
+  color-scheme: dark;
+}
+
+/* --- En-tête -------------------------------------------------------------- */
+
+#header {
+  position: relative;
+  padding-block: 14px;
+}
+#header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: var(--dsjpo-gradient);
+}
+#site-name a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  text-decoration: none;
+}
+.dsjpo-wordmark {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .32em;
+  color: #fff;
+}
+.dsjpo-site-subtitle {
+  font-size: .8rem;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--header-color);
+}
+div.breadcrumbs {
+  border-bottom: 1px solid var(--hairline-color);
+  padding-block: 12px;
+}
+
+/* --- Blocs, tableaux, boutons --------------------------------------------- */
+
+.module,
+#changelist .changelist-form-container,
+.inline-group {
+  border-radius: var(--dsjpo-radius);
+  overflow: hidden;
+}
+.module {
+  background: var(--dsjpo-card-bg);
+  border: 1px solid var(--hairline-color);
+  box-shadow: var(--dsjpo-card-shadow);
+}
+.module h2, .module caption, .inline-group h2 {
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding: 10px 14px;
+}
+#content-main .module,
+#changelist-filter {
+  margin-bottom: 20px;
+}
+#changelist-filter {
+  border-radius: var(--dsjpo-radius);
+  border: 1px solid var(--hairline-color);
+  background: var(--dsjpo-card-bg);
+}
+#changelist .actions,
+#changelist #toolbar {
+  border-radius: 10px;
+}
+.button, input[type=submit], input[type=button], .submit-row input, a.button,
+.object-tools a, .object-tools a:link, .object-tools a:visited {
+  border-radius: 8px;
+}
+.object-tools a { padding: 6px 14px; }
+.submit-row { border-radius: var(--dsjpo-radius); }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number],
+input[type=tel], textarea, select, .vTextField {
+  border-radius: 8px;
+}
+#result_list tbody tr:hover td { background: var(--darkened-bg); }
+#result_list img.dsjpo-thumb {
+  width: 40px; height: 40px; object-fit: cover; border-radius: 8px; vertical-align: middle;
+}
+
+/* --- Badges --------------------------------------------------------------- */
+
+.dsjpo-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.dsjpo-badge--success { background: var(--dsjpo-success-bg); color: var(--dsjpo-success-fg); }
+.dsjpo-badge--warning { background: var(--dsjpo-warning-bg); color: var(--dsjpo-warning-fg); }
+.dsjpo-badge--danger  { background: var(--dsjpo-danger-bg);  color: var(--dsjpo-danger-fg); }
+.dsjpo-badge--info    { background: var(--dsjpo-info-bg);    color: var(--dsjpo-info-fg); }
+.dsjpo-badge--muted   { background: var(--dsjpo-muted-bg);   color: var(--dsjpo-muted-fg); }
+.dsjpo-badge--brand   { background: var(--dsjpo-brand-bg);   color: var(--dsjpo-brand-fg); }
+
+/* --- Tableau de bord ------------------------------------------------------ */
+
+.dsjpo-dashboard { display: grid; gap: 20px; margin-bottom: 28px; }
+.dsjpo-kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.dsjpo-card {
+  background: var(--dsjpo-card-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--dsjpo-radius);
+  box-shadow: var(--dsjpo-card-shadow);
+  padding: 18px 20px;
+}
+.dsjpo-card h3 {
+  margin: 0 0 12px;
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--body-quiet-color);
+  background: none;
+  padding: 0;
+}
+.dsjpo-kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--body-loud-color);
+  font-variant-numeric: tabular-nums;
+}
+.dsjpo-kpi-hint { margin-top: 4px; font-size: .8rem; color: var(--body-quiet-color); }
+.dsjpo-kpi--accent { border-top: 3px solid var(--dsjpo-orange); }
+
+.dsjpo-row { display: grid; gap: 20px; grid-template-columns: 2fr 1fr; }
+@media (max-width: 1024px) { .dsjpo-row { grid-template-columns: 1fr; } }
+
+.dsjpo-todos { list-style: none; margin: 0; padding: 0; }
+.dsjpo-todos li { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hairline-color); }
+.dsjpo-todos li:last-child { border-bottom: 0; }
+.dsjpo-todos .dsjpo-count {
+  min-width: 28px; text-align: center; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--dsjpo-muted-bg); color: var(--dsjpo-muted-fg);
+}
+.dsjpo-todos .dsjpo-count--urgent { background: var(--dsjpo-orange); color: var(--dsjpo-navy); }
+
+.dsjpo-chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 8px; }
+.dsjpo-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+.dsjpo-bar span.dsjpo-bar-fill {
+  width: 100%; min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--dsjpo-blue);
+}
+html[data-theme="dark"] .dsjpo-bar span.dsjpo-bar-fill { background: #3b66d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsjpo-bar span.dsjpo-bar-fill { background: #3b66d6; } }
+.dsjpo-bar:last-child span.dsjpo-bar-fill { background: var(--dsjpo-orange); }
+.dsjpo-bar small { font-size: .65rem; color: var(--body-quiet-color); }
+
+.dsjpo-table { width: 100%; border-collapse: collapse; }
+.dsjpo-table th, .dsjpo-table td { padding: 8px 6px; border-bottom: 1px solid var(--hairline-color); text-align: left; vertical-align: middle; }
+.dsjpo-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--body-quiet-color); background: none; }
+.dsjpo-table td.num, .dsjpo-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dsjpo-empty { color: var(--body-quiet-color); font-style: italic; margin: 0; }
+.dsjpo-section-title { margin: 8px 0 12px; font-size: 1rem; color: var(--body-medium-color); }
+
+/* --- Boutons de statut (fiche commande) ----------------------------------- */
+
+.dsjpo-status-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin: 0 0 20px; padding: 14px 16px;
+  background: var(--dsjpo-card-bg); border: 1px solid var(--hairline-color);
+  border-radius: var(--dsjpo-radius);
+}
+.dsjpo-status-actions form { margin: 0; }
+.dsjpo-status-actions .dsjpo-status-current { margin-right: auto; display: flex; gap: 8px; align-items: center; }
+.dsjpo-status-actions button {
+  border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+  background: var(--button-bg); color: var(--button-fg);
+}
+.dsjpo-status-actions button:hover { background: var(--button-hover-bg); }
+.dsjpo-status-actions button.dsjpo-danger { background: transparent; color: var(--error-fg); border: 1px solid currentColor; }
+.dsjpo-status-actions a.dsjpo-secondary-link { font-weight: 600; }
+
+/* --- Connexion ------------------------------------------------------------ */
+
+body.login { background: var(--body-bg); }
+.login #container {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--hairline-color);
+  box-shadow: 0 10px 40px rgba(10, 31, 68, .12);
+}
+.login .dsjpo-login-signature {
+  margin: 4px 0 0;
+  font-style: italic;
+  font-size: .8rem;
+  color: var(--header-color);
+}
+
+/* --- Ajustements de mise en page ----------------------------------------- */
+
+/* Le tableau de bord de Django est limité à 600 px : on lui rend toute la largeur. */
+.dashboard #content { width: auto; max-width: 1440px; }
+.dashboard #content-main { float: none; width: auto; }
+
+.dsjpo-nowrap, .dsjpo-table td.num, .dsjpo-table th.num,
+#result_list .field-reference, #result_list td.field-created, #result_list td.field-restock_link,
+#result_list td.field-total, #result_list td.field-to_pay,
+#result_list td.field-amount_display, #result_list td.field-unit_price, #result_list td.field-price {
+  white-space: nowrap;
+}
+
+/* Fiche commande : la barre de statut passe sous le titre, sur toute la largeur. */
+.dsjpo-status-actions { clear: both; }
+
+.login .submit-row input[type=submit] { width: 100%; padding: 10px 14px; font-size: .95rem; font-weight: 600; }
+.login .submit-row { padding: 1em 0 0; }

@@ -1,0 +1,71 @@
+[
+    {
+        "id": 1,
+        "name": "Femme",
+        "slug": "femme",
+        "parent": null,
+        "description": "",
+        "image": null,
+        "position": 1,
+        "is_active": true,
+        "children": [
+            {
+                "id": 4,
+                "name": "Robes",
+                "slug": "robes",
+                "parent": "femme",
+                "description": "",
+                "image": null,
+                "position": 0,
+                "is_active": true,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Homme",
+        "slug": "homme",
+        "parent": null,
+        "description": "",
+        "image": null,
+        "position": 2,
+        "is_active": true,
+        "children": [
+            {
+                "id": 5,
+                "name": "Chemises",
+                "slug": "chemises",
+                "parent": "homme",
+                "description": "",
+                "image": null,
+                "position": 0,
+                "is_active": true,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Accessoires",
+        "slug": "accessoires",
+        "parent": null,
+        "description": "",
+        "image": null,
+        "position": 3,
+        "is_active": true,
+        "children": [
+            {
+                "id": 6,
+                "name": "Sacs",
+                "slug": "sacs",
+                "parent": "accessoires",
+                "description": "",
+                "image": null,
+                "position": 0,
+                "is_active": true,
+                "children": []
+            }
+        ]
+    }
+]

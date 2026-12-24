@@ -1,0 +1,121 @@
+{% extends "admin/index.html" %}
+{% load dsjpo_admin %}
+
+{% block coltype %}colM{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div class="dsjpo-dashboard">
+
+  {% if sales %}
+  <div class="dsjpo-kpis">
+    <div class="dsjpo-card dsjpo-kpi--accent">
+      <h3>Encaissé aujourd’hui</h3>
+      <div class="dsjpo-kpi-value">{{ sales.revenue_today|cdf }}</div>
+      <div class="dsjpo-kpi-hint">{{ sales.orders_today }} commande{{ sales.orders_today|pluralize }} passée{{ sales.orders_today|pluralize }} aujourd’hui</div>
+    </div>
+    <div class="dsjpo-card">
+      <h3>Encaissé ce mois-ci</h3>
+      <div class="dsjpo-kpi-value">{{ sales.revenue_month|cdf }}</div>
+      <div class="dsjpo-kpi-hint">{{ sales.orders_month }} commande{{ sales.orders_month|pluralize }} payée{{ sales.orders_month|pluralize }}</div>
+    </div>
+    <div class="dsjpo-card">
+      <h3>Panier moyen (mois)</h3>
+      <div class="dsjpo-kpi-value">{{ sales.average_basket|cdf }}</div>
+    </div>
+    {% if stock %}
+    <div class="dsjpo-card">
+      <h3>Stock</h3>
+      <div class="dsjpo-kpi-value">{{ stock.out_of_stock }} <small style="font-size:.9rem;font-weight:500">en rupture</small></div>
+      <div class="dsjpo-kpi-hint"><a href="{% url 'admin:catalog_productvariant_changelist' %}?stock_state=low">{{ stock.low_stock }} variante{{ stock.low_stock|pluralize }} en stock bas (≤ {{ stock.threshold }})</a></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="dsjpo-row">
+    <div class="dsjpo-card">
+      <h3>Ventes encaissées — 14 derniers jours</h3>
+      <div class="dsjpo-chart" role="img" aria-label="Ventes encaissées par jour sur 14 jours">
+        {% for bar in chart %}
+        <div class="dsjpo-bar" title="{{ bar.day|date:'l j F' }} : {{ bar.total|cdf }}">
+          <span class="dsjpo-bar-fill" style="height: {{ bar.height }}%"></span>
+          <small>{{ bar.day|date:"d/m" }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="dsjpo-card">
+      <h3>À traiter</h3>
+      <ul class="dsjpo-todos">
+        {% for todo in todos %}
+        <li>
+          <a href="{{ todo.url }}">{{ todo.label }}</a>
+          <span class="dsjpo-count{% if todo.urgent and todo.count %} dsjpo-count--urgent{% endif %}">{{ todo.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="dsjpo-row">
+    <div class="dsjpo-card">
+      <h3>Dernières commandes</h3>
+      {% if recent_orders %}
+      <table class="dsjpo-table">
+        <thead><tr><th>Commande</th><th>Client</th><th>Statut</th><th>Paiement</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        {% for order in recent_orders %}
+          <tr>
+            <td class="dsjpo-nowrap"><a href="{% url 'admin:orders_order_change' order.pk %}">{{ order.reference }}</a><br><small>{{ order.created_at|date:"d/m H:i" }}</small></td>
+            <td>{{ order.recipient_name }}</td>
+            <td>{% order_status_badge order %}</td>
+            <td>{% payment_status_badge order %}</td>
+            <td class="num">{{ order.total_cdf|cdf }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="dsjpo-empty">Aucune commande pour l’instant.</p>{% endif %}
+    </div>
+    <div class="dsjpo-card">
+      <h3>Meilleures ventes — 30 jours</h3>
+      {% if top_products %}
+      <table class="dsjpo-table">
+        <thead><tr><th>Produit</th><th class="num">Vendus</th></tr></thead>
+        <tbody>
+        {% for row in top_products %}
+          <tr><td>{{ row.product_name }}<br><small>{{ row.revenue|cdf }}</small></td><td class="num">{{ row.quantity }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="dsjpo-empty">Pas encore de vente payée.</p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if stock and stock.low_variants %}
+  <div class="dsjpo-card">
+    <h3>Réapprovisionner</h3>
+    <table class="dsjpo-table">
+      <thead><tr><th>Article</th><th>Référence</th><th>Stock</th><th></th></tr></thead>
+      <tbody>
+      {% for variant in stock.low_variants %}
+        <tr>
+          <td>{{ variant.product.name }}{% if variant.label %} — {{ variant.label }}{% endif %}</td>
+          <td><code>{{ variant.sku }}</code></td>
+          <td>{% if variant.stock == 0 %}<span class="dsjpo-badge dsjpo-badge--danger">Rupture</span>{% else %}<span class="dsjpo-badge dsjpo-badge--warning">{{ variant.stock }}</span>{% endif %}</td>
+          <td><a href="{% url 'admin:inventory_stockmovement_add' %}?variant={{ variant.pk }}&amp;reason=restock">+ Ajouter du stock</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <h2 class="dsjpo-section-title">Gestion</h2>
+</div>
+
+<div id="content-main" class="app-list">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{
+    "id": 1,
+    "name": "Robe Audace",
+    "slug": "robe-audace",
+    "category": {
+        "id": 4,
+        "name": "Robes",
+        "slug": "robes"
+    },
+    "price": {
+        "amount": "56000.00",
+        "currency": "CDF"
+    },
+    "original_price": null,
+    "in_stock": true,
+    "is_featured": true,
+    "image": null,
+    "colors": [
+        {
+            "id": 2,
+            "name": "Bleu DSJPO",
+            "hex_code": "#1240A0"
+        },
+        {
+            "id": 1,
+            "name": "Noir",
+            "hex_code": "#111111"
+        }
+    ],
+    "description": "Robe Audace — pièce de démonstration DSJPO.",
+    "breadcrumb": [
+        {
+            "id": 1,
+            "name": "Femme",
+            "slug": "femme"
+        },
+        {
+            "id": 4,
+            "name": "Robes",
+            "slug": "robes"
+        }
+    ],
+    "images": [],
+    "sizes": [
+        {
+            "id": 1,
+            "name": "S"
+        },
+        {
+            "id": 2,
+            "name": "M"
+        },
+        {
+            "id": 3,
+            "name": "L"
+        }
+    ],
+    "variants": [
+        {
+            "id": 1,
+            "sku": "ROBE-AUDACE-S-NOIR",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 2,
+            "sku": "ROBE-AUDACE-S-BLEU-DSJPO",
+            "size": {
+                "id": 1,
+                "name": "S"
+            },
+            "color": {
+                "id": 2,
+                "name": "Bleu DSJPO",
+                "hex_code": "#1240A0"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 3,
+            "sku": "ROBE-AUDACE-M-NOIR",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 4,
+            "sku": "ROBE-AUDACE-M-BLEU-DSJPO",
+            "size": {
+                "id": 2,
+                "name": "M"
+            },
+            "color": {
+                "id": 2,
+                "name": "Bleu DSJPO",
+                "hex_code": "#1240A0"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 5,
+            "sku": "ROBE-AUDACE-L-NOIR",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 1,
+                "name": "Noir",
+                "hex_code": "#111111"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        },
+        {
+            "id": 6,
+            "sku": "ROBE-AUDACE-L-BLEU-DSJPO",
+            "size": {
+                "id": 3,
+                "name": "L"
+            },
+            "color": {
+                "id": 2,
+                "name": "Bleu DSJPO",
+                "hex_code": "#1240A0"
+            },
+            "price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true
+        }
+    ]
+}

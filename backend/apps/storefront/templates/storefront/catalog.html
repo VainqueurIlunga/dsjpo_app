@@ -1,0 +1,43 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block title %}{{ title }} — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    {% if breadcrumb %}<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'storefront:catalog' %}">Boutique</a>{% for c in breadcrumb %}<span>›</span>{% if not forloop.last %}<a href="{% url 'storefront:category' c.slug %}">{{ c.name }}</a>{% else %}<span>{{ c.name }}</span>{% endif %}{% endfor %}</nav>{% endif %}
+    <h1>{% if query %}« {{ query }} »{% else %}{{ title }}{% endif %}</h1>
+    {% if subcategories %}
+    <div class="chips">
+      {% if category %}<a class="chip is-active" href="{% url 'storefront:category' category.slug %}">Tout</a>{% endif %}
+      {% for c in subcategories %}<a class="chip" href="{% url 'storefront:category' c.slug %}">{{ c.name }}</a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <form class="toolbar" method="get">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <span class="count">{{ page.paginator.count }} pièce{{ page.paginator.count|pluralize }}</span>
+    <label class="sr-only" for="size">Taille</label>
+    <select id="size" name="size" onchange="this.form.submit()"><option value="">Toutes les tailles</option>{% for s in sizes %}<option value="{{ s.id }}"{% if filters.size == s.id %} selected{% endif %}>Taille {{ s.name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="color">Couleur</label>
+    <select id="color" name="color" onchange="this.form.submit()"><option value="">Toutes les couleurs</option>{% for c in colors %}<option value="{{ c.id }}"{% if filters.color == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="ordering">Trier</label>
+    <select id="ordering" name="ordering" onchange="this.form.submit()">{% for value, label in sorts %}<option value="{{ value }}"{% if filters.ordering == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label class="check"><input type="checkbox" name="in_stock" value="true"{% if filters.in_stock %} checked{% endif %} onchange="this.form.submit()"> Disponibles</label>
+    <noscript><button class="btn btn-blue">Filtrer</button></noscript>
+  </form>
+
+  {% if products %}
+    <div class="grid">{% for p in products %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+    {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Pages">
+      {% if page.has_previous %}<a href="{% query_with page=page.previous_page_number %}">‹ Précédente</a>{% endif %}
+      <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% query_with page=page.next_page_number %}">Suivante ›</a>{% endif %}
+    </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty"><h2>Aucune pièce trouvée</h2><p class="muted">Essayez une autre recherche ou retirez un filtre.</p><p><a class="btn btn-ghost" href="{% url 'storefront:catalog' %}">Voir toute la boutique</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}

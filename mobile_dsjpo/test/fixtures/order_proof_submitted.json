@@ -1,0 +1,121 @@
+{
+    "reference": "DSJ-VB8JHKBD",
+    "status": "pending",
+    "status_label": "En attente de paiement",
+    "payment_status": "unpaid",
+    "payment_status_label": "Non payée",
+    "total": {
+        "amount": "30600.00",
+        "currency": "CDF"
+    },
+    "amount_due": {
+        "amount": "30600.00",
+        "currency": "CDF"
+    },
+    "items_count": 1,
+    "created_at": "2026-11-18T17:18:28.565632+01:00",
+    "items": [
+        {
+            "id": 15,
+            "product_name": "Top Essentiel",
+            "variant_label": "XS / Noir",
+            "sku": "TOP-ESSENTIEL-XS-NOIR",
+            "quantity": 1,
+            "unit_price": {
+                "amount": "25000.00",
+                "currency": "CDF"
+            },
+            "original_unit_price": null,
+            "line_total": {
+                "amount": "25000.00",
+                "currency": "CDF"
+            }
+        }
+    ],
+    "subtotal": {
+        "amount": "25000.00",
+        "currency": "CDF"
+    },
+    "discount": {
+        "amount": "0.00",
+        "currency": "CDF"
+    },
+    "shipping_fee": {
+        "amount": "5600.00",
+        "currency": "CDF"
+    },
+    "currency": "CDF",
+    "exchange_rate": null,
+    "delivery_method": "home",
+    "delivery_method_label": "Livraison à domicile",
+    "recipient_name": "Grâce Demo",
+    "recipient_phone": "+243812345678",
+    "shipping_address": "Av. de la Paix 10, Gombe, Kinshasa",
+    "shipping_landmark": "Près du marché",
+    "customer_note": "",
+    "expires_at": null,
+    "paid_at": null,
+    "delivered_at": null,
+    "cancelled_at": null,
+    "can_cancel": true,
+    "payments": [
+        {
+            "reference": "PAY-777D2A68A4193FD1",
+            "method": "mobile_money",
+            "method_label": "Mobile Money (M-Pesa, Airtel, Orange…)",
+            "status": "pending",
+            "status_label": "En attente",
+            "amount": {
+                "amount": "30600.00",
+                "currency": "CDF"
+            },
+            "checkout_url": "",
+            "instructions": "Envoyez 30 600 CDF à l'un de ces numéros :\n• M-Pesa (Vodacom) : +243810000001 (DSJPO (DÉMO))\n• Airtel Money : +243990000002 (DSJPO (DÉMO))\n• Orange Money : +243890000003 (DSJPO (DÉMO))\nIndiquez « DSJ-VB8JHKBD » en motif, puis envoyez la capture du paiement et la référence de transaction reçue par SMS.",
+            "failure_reason": "",
+            "created_at": "2026-11-18T17:18:28.583368+01:00",
+            "completed_at": null,
+            "requires_proof": true,
+            "accounts": [
+                {
+                    "operator": "mpesa",
+                    "operator_label": "M-Pesa (Vodacom)",
+                    "number": "+243810000001",
+                    "account_name": "DSJPO (DÉMO)"
+                },
+                {
+                    "operator": "airtel",
+                    "operator_label": "Airtel Money",
+                    "number": "+243990000002",
+                    "account_name": "DSJPO (DÉMO)"
+                },
+                {
+                    "operator": "orange",
+                    "operator_label": "Orange Money",
+                    "number": "+243890000003",
+                    "account_name": "DSJPO (DÉMO)"
+                }
+            ],
+            "latest_proof": {
+                "status": "submitted",
+                "status_label": "En vérification",
+                "operator": "mpesa",
+                "operator_label": "M-Pesa (Vodacom)",
+                "transaction_reference": "DEMO-1795018708",
+                "rejection_reason": "",
+                "created_at": "2026-11-18T17:18:28.840011+01:00"
+            }
+        }
+    ],
+    "history": [
+        {
+            "to_status": "pending",
+            "label": "En attente de paiement",
+            "created_at": "2026-11-18T17:18:28.576829+01:00"
+        },
+        {
+            "to_status": "pending",
+            "label": "En attente de paiement",
+            "created_at": "2026-11-18T17:18:28.844279+01:00"
+        }
+    ]
+}

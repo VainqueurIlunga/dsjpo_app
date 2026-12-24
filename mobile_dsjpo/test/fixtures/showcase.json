@@ -1,0 +1,505 @@
+{
+    "looks": [
+        {
+            "id": 1,
+            "name": "Signature noir",
+            "image": "http://127.0.0.1:8001/media/looks/look-signature-noir.png",
+            "products": [
+                {
+                    "id": 23,
+                    "name": "Casquette Signature",
+                    "slug": "casquette-signature",
+                    "category": {
+                        "id": 13,
+                        "name": "Casquettes",
+                        "slug": "casquettes"
+                    },
+                    "price": {
+                        "amount": "25000.00",
+                        "currency": "CDF"
+                    },
+                    "original_price": null,
+                    "in_stock": true,
+                    "is_featured": true,
+                    "image": "http://127.0.0.1:8001/media/products/casquette-signature-1.png",
+                    "colors": [
+                        {
+                            "id": 2,
+                            "name": "Bleu DSJPO",
+                            "hex_code": "#1240A0"
+                        },
+                        {
+                            "id": 17,
+                            "name": "Bleu ciel",
+                            "hex_code": "#8EC5F0"
+                        },
+                        {
+                            "id": 9,
+                            "name": "Bleu nuit",
+                            "hex_code": "#1B2A5C"
+                        },
+                        {
+                            "id": 11,
+                            "name": "Gris",
+                            "hex_code": "#8A8D91"
+                        },
+                        {
+                            "id": 16,
+                            "name": "Jaune soleil",
+                            "hex_code": "#F2C200"
+                        },
+                        {
+                            "id": 3,
+                            "name": "Orange",
+                            "hex_code": "#F7931E"
+                        },
+                        {
+                            "id": 12,
+                            "name": "Rose poudr\u00e9",
+                            "hex_code": "#E8A6A8"
+                        },
+                        {
+                            "id": 15,
+                            "name": "Vert olive",
+                            "hex_code": "#4B5320"
+                        }
+                    ],
+                    "showcase": "floating",
+                    "views": [
+                        {
+                            "color": {
+                                "id": 2,
+                                "name": "Bleu DSJPO",
+                                "hex_code": "#1240A0"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-3.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 17,
+                                "name": "Bleu ciel",
+                                "hex_code": "#8EC5F0"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-8.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 9,
+                                "name": "Bleu nuit",
+                                "hex_code": "#1B2A5C"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-2.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 11,
+                                "name": "Gris",
+                                "hex_code": "#8A8D91"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-5.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 16,
+                                "name": "Jaune soleil",
+                                "hex_code": "#F2C200"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-7.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 3,
+                                "name": "Orange",
+                                "hex_code": "#F7931E"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-1.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 12,
+                                "name": "Rose poudr\u00e9",
+                                "hex_code": "#E8A6A8"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-6.png",
+                            "back": null,
+                            "tint": null
+                        },
+                        {
+                            "color": {
+                                "id": 15,
+                                "name": "Vert olive",
+                                "hex_code": "#4B5320"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/casquette-signature-4.png",
+                            "back": null,
+                            "tint": null
+                        }
+                    ]
+                },
+                {
+                    "id": 25,
+                    "name": "Sweat \u00e0 capuche Signature",
+                    "slug": "sweat-a-capuche-signature",
+                    "category": {
+                        "id": 14,
+                        "name": "T-shirts & sweats",
+                        "slug": "t-shirts-sweats"
+                    },
+                    "price": {
+                        "amount": "65000.00",
+                        "currency": "CDF"
+                    },
+                    "original_price": null,
+                    "in_stock": true,
+                    "is_featured": true,
+                    "image": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+                    "colors": [
+                        {
+                            "id": 1,
+                            "name": "Noir",
+                            "hex_code": "#111111"
+                        }
+                    ],
+                    "showcase": "rack",
+                    "views": [
+                        {
+                            "color": {
+                                "id": 1,
+                                "name": "Noir",
+                                "hex_code": "#111111"
+                            },
+                            "front": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+                            "back": null,
+                            "tint": null
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "rack": [
+        {
+            "id": 25,
+            "name": "Sweat \u00e0 capuche Signature",
+            "slug": "sweat-a-capuche-signature",
+            "category": {
+                "id": 14,
+                "name": "T-shirts & sweats",
+                "slug": "t-shirts-sweats"
+            },
+            "price": {
+                "amount": "65000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": true,
+            "image": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+            "colors": [
+                {
+                    "id": 1,
+                    "name": "Noir",
+                    "hex_code": "#111111"
+                }
+            ],
+            "showcase": "rack",
+            "views": [
+                {
+                    "color": {
+                        "id": 1,
+                        "name": "Noir",
+                        "hex_code": "#111111"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/sweat-a-capuche-signature-1.png",
+                    "back": null,
+                    "tint": null
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "T-shirt Signature",
+            "slug": "t-shirt-signature",
+            "category": {
+                "id": 14,
+                "name": "T-shirts & sweats",
+                "slug": "t-shirts-sweats"
+            },
+            "price": {
+                "amount": "35000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": false,
+            "image": "http://127.0.0.1:8001/media/products/t-shirt-signature-1.png",
+            "colors": [
+                {
+                    "id": 17,
+                    "name": "Bleu ciel",
+                    "hex_code": "#8EC5F0"
+                },
+                {
+                    "id": 13,
+                    "name": "Marron",
+                    "hex_code": "#7B4A2A"
+                },
+                {
+                    "id": 1,
+                    "name": "Noir",
+                    "hex_code": "#111111"
+                },
+                {
+                    "id": 3,
+                    "name": "Orange",
+                    "hex_code": "#F7931E"
+                },
+                {
+                    "id": 12,
+                    "name": "Rose poudr\u00e9",
+                    "hex_code": "#E8A6A8"
+                },
+                {
+                    "id": 5,
+                    "name": "Rouge",
+                    "hex_code": "#C8102E"
+                },
+                {
+                    "id": 18,
+                    "name": "\u00c9cru",
+                    "hex_code": "#EFE8D8"
+                }
+            ],
+            "showcase": "rack",
+            "views": [
+                {
+                    "color": {
+                        "id": 17,
+                        "name": "Bleu ciel",
+                        "hex_code": "#8EC5F0"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": "#8EC5F0"
+                },
+                {
+                    "color": {
+                        "id": 13,
+                        "name": "Marron",
+                        "hex_code": "#7B4A2A"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": "#7B4A2A"
+                },
+                {
+                    "color": {
+                        "id": 1,
+                        "name": "Noir",
+                        "hex_code": "#111111"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-1.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 3,
+                        "name": "Orange",
+                        "hex_code": "#F7931E"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": "#F7931E"
+                },
+                {
+                    "color": {
+                        "id": 12,
+                        "name": "Rose poudr\u00e9",
+                        "hex_code": "#E8A6A8"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": "#E8A6A8"
+                },
+                {
+                    "color": {
+                        "id": 5,
+                        "name": "Rouge",
+                        "hex_code": "#C8102E"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": "#C8102E"
+                },
+                {
+                    "color": {
+                        "id": 18,
+                        "name": "\u00c9cru",
+                        "hex_code": "#EFE8D8"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/t-shirt-signature-2_6TW2KUS.png",
+                    "back": null,
+                    "tint": null
+                }
+            ]
+        }
+    ],
+    "floating": [
+        {
+            "id": 23,
+            "name": "Casquette Signature",
+            "slug": "casquette-signature",
+            "category": {
+                "id": 13,
+                "name": "Casquettes",
+                "slug": "casquettes"
+            },
+            "price": {
+                "amount": "25000.00",
+                "currency": "CDF"
+            },
+            "original_price": null,
+            "in_stock": true,
+            "is_featured": true,
+            "image": "http://127.0.0.1:8001/media/products/casquette-signature-1.png",
+            "colors": [
+                {
+                    "id": 2,
+                    "name": "Bleu DSJPO",
+                    "hex_code": "#1240A0"
+                },
+                {
+                    "id": 17,
+                    "name": "Bleu ciel",
+                    "hex_code": "#8EC5F0"
+                },
+                {
+                    "id": 9,
+                    "name": "Bleu nuit",
+                    "hex_code": "#1B2A5C"
+                },
+                {
+                    "id": 11,
+                    "name": "Gris",
+                    "hex_code": "#8A8D91"
+                },
+                {
+                    "id": 16,
+                    "name": "Jaune soleil",
+                    "hex_code": "#F2C200"
+                },
+                {
+                    "id": 3,
+                    "name": "Orange",
+                    "hex_code": "#F7931E"
+                },
+                {
+                    "id": 12,
+                    "name": "Rose poudr\u00e9",
+                    "hex_code": "#E8A6A8"
+                },
+                {
+                    "id": 15,
+                    "name": "Vert olive",
+                    "hex_code": "#4B5320"
+                }
+            ],
+            "showcase": "floating",
+            "views": [
+                {
+                    "color": {
+                        "id": 2,
+                        "name": "Bleu DSJPO",
+                        "hex_code": "#1240A0"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-3.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 17,
+                        "name": "Bleu ciel",
+                        "hex_code": "#8EC5F0"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-8.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 9,
+                        "name": "Bleu nuit",
+                        "hex_code": "#1B2A5C"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-2.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 11,
+                        "name": "Gris",
+                        "hex_code": "#8A8D91"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-5.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 16,
+                        "name": "Jaune soleil",
+                        "hex_code": "#F2C200"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-7.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 3,
+                        "name": "Orange",
+                        "hex_code": "#F7931E"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-1.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 12,
+                        "name": "Rose poudr\u00e9",
+                        "hex_code": "#E8A6A8"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-6.png",
+                    "back": null,
+                    "tint": null
+                },
+                {
+                    "color": {
+                        "id": 15,
+                        "name": "Vert olive",
+                        "hex_code": "#4B5320"
+                    },
+                    "front": "http://127.0.0.1:8001/media/products/casquette-signature-4.png",
+                    "back": null,
+                    "tint": null
+                }
+            ]
+        }
+    ]
+}

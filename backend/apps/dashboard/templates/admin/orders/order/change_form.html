@@ -1,0 +1,18 @@
+{% extends "admin/change_form.html" %}
+
+{% block content %}
+{% if original %}
+<div class="dsjpo-status-actions">
+  <div class="dsjpo-status-current">{{ status_badge_html }} {{ payment_badge_html }}</div>
+  {% for button in status_buttons %}
+  <form method="post" action="{% url 'admin:orders_order_status' original.pk button.status %}"
+        {% if button.danger %}onsubmit="return confirm('Annuler la commande {{ original.reference }} ? Le stock sera remis en vente.');"{% endif %}>
+    {% csrf_token %}
+    <button type="submit" class="{% if button.danger %}dsjpo-danger{% endif %}">{{ button.label }}</button>
+  </form>
+  {% endfor %}
+  <a class="dsjpo-secondary-link" href="{% url 'admin:orders_order_slip' original.pk %}" target="_blank" rel="noopener">Imprimer le bon de livraison</a>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

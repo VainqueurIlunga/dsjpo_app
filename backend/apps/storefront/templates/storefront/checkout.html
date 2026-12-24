@@ -1,0 +1,100 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block title %}Commande — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Commande</h1></div>
+  <form method="post" class="layout-2">
+    {% csrf_token %}
+    <div>
+      {% if errors.cart %}<div class="messages"><li class="error">{{ errors.cart|join:" " }}</li></div>{% endif %}
+      <section class="step">
+        <h2><span class="num">1</span> Livraison</h2>
+        <div class="segmented">
+          <label><input type="radio" name="delivery_method" value="home"{% if values.delivery_method == "home" %} checked{% endif %}>À domicile</label>
+          <label><input type="radio" name="delivery_method" value="pickup"{% if values.delivery_method == "pickup" %} checked{% endif %}>Retrait en boutique</label>
+        </div>
+        <div data-show="home">
+          {% for a in addresses %}
+          <label class="choice"><input type="radio" name="address" value="{{ a.id }}"{% if values.address|stringformat:"s" == a.id|stringformat:"s" %} checked{% endif %}>
+            <span><strong>{% if a.label %}{{ a.label }} — {% endif %}{{ a.full_name }}</strong><small>{{ a.as_text }} · {{ a.phone }}{% if a.landmark %}<br>Repère : {{ a.landmark }}{% endif %}</small><br><small>Livraison : {{ a.zone.fee|money }} · {{ a.zone.min_days }} à {{ a.zone.max_days }} j</small></span>
+          </label>
+          {% empty %}<p class="muted">Aucune adresse enregistrée.</p>{% endfor %}
+          {% if errors.address %}<p class="form-error">{{ errors.address|join:" " }}</p>{% endif %}
+          <a class="link" href="{% url 'storefront:address_new' %}?next={% url 'storefront:checkout' %}">+ Ajouter une adresse</a>
+        </div>
+        <div data-show="pickup">
+          {% for p in points %}
+          <label class="choice"><input type="radio" name="pickup_point" value="{{ p.id }}"{% if values.pickup_point|stringformat:"s" == p.id|stringformat:"s" %} checked{% endif %}>
+            <span><strong>{{ p.name }} — gratuit</strong><small>{{ p.address }}, {{ p.city }}{% if p.opening_hours %} · {{ p.opening_hours }}{% endif %}</small></span>
+          </label>
+          {% empty %}<p class="muted">Aucun point de retrait pour le moment.</p>{% endfor %}
+          {% if errors.pickup_point %}<p class="form-error">{{ errors.pickup_point|join:" " }}</p>{% endif %}
+          <div class="field" style="margin-top:12px"><label for="recipient_phone">Téléphone pour le retrait</label><input id="recipient_phone" name="recipient_phone" value="{{ values.recipient_phone|default:'' }}" placeholder="+243…">
+            {% if errors.recipient_phone %}<p class="error">{{ errors.recipient_phone|join:" " }}</p>{% endif %}</div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">2</span> Paiement</h2>
+        <div class="segmented" aria-label="Monnaie de paiement">
+          {% for code, label in currencies %}<label><input type="radio" name="currency" value="{{ code }}"{% if values.currency == code %} checked{% endif %}>Payer en {{ code }}</label>{% endfor %}
+        </div>
+        {% for m in methods %}
+        <label class="choice"><input type="radio" name="payment_method" value="{{ m.code }}"{% if values.payment_method == m.code %} checked{% endif %}><span><strong>{{ m.label }}</strong><small>{{ m.description }}</small></span></label>
+        {% endfor %}
+        {% if errors.payment_method %}<p class="form-error">{{ errors.payment_method|join:" " }}</p>{% endif %}
+      </section>
+
+      <section class="step">
+        <h2><span class="num">3</span> Code promo & note</h2>
+        <div class="form-grid two">
+          <div class="field"><label for="coupon">Code promo</label><input id="coupon" name="coupon" value="{{ values.coupon|default:'' }}" placeholder="Ex. OSEZ10" style="text-transform:uppercase">
+            {% if errors.coupon %}<p class="error">{{ errors.coupon|join:" " }}</p>{% endif %}</div>
+          <div class="field"><label for="note">Note pour la livraison (facultatif)</label><input id="note" name="note" value="{{ values.note|default:'' }}"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel sticky">
+      <h2>Récapitulatif</h2>
+      {% for line in cart.items %}<div class="summary-row"><span>{{ line.quantity }} × {{ line.product.name }}</span><span>{{ line.line_total|money }}</span></div>{% endfor %}
+      {% if quote %}
+        <div class="summary-row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:14px"><span>Sous-total</span><span>{{ quote.subtotal|money }}</span></div>
+        {% if quote.discount.amount != "0.00" %}<div class="summary-row" style="color:var(--orange-dark)"><span>Réduction</span><span>− {{ quote.discount|money }}</span></div>{% endif %}
+        <div class="summary-row"><span>Livraison</span><span>{% if quote.shipping_fee.amount == "0.00" %}Gratuite{% else %}{{ quote.shipping_fee|money }}{% endif %}</span></div>
+        <div class="summary-row total"><span>Total</span><span>{{ quote.total|money }}</span></div>
+        {% if quote.amount_due.currency != "CDF" %}<div class="summary-row due"><span>À payer en {{ quote.amount_due.currency }}</span><span>{{ quote.amount_due|money }}</span></div><p class="muted" style="font-size:12.5px;margin:0">Taux du jour : 1 USD = {{ quote.exchange_rate|floatformat:0 }} CDF</p>{% endif %}
+      {% else %}
+        <p class="muted">Choisissez la livraison puis mettez à jour pour voir le total exact.</p>
+      {% endif %}
+      <div style="display:grid;gap:10px;margin-top:18px">
+        <button class="btn btn-ghost btn-block" name="action" value="update">Mettre à jour le total</button>
+        <button class="btn btn-primary btn-block" name="action" value="place">Confirmer la commande{% if quote %} · {{ quote.amount_due|money }}{% endif %}</button>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0">Les montants sont calculés par DSJPO au moment de la commande.</p>
+    </aside>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Affiche seulement le bloc du mode de livraison choisi (sans JavaScript, les deux restent visibles).
+  (function () {
+    const form = document.querySelector("form.layout-2");
+    function sync() {
+      const mode = (form.querySelector("input[name='delivery_method']:checked") || {}).value;
+      form.querySelectorAll("[data-show]").forEach((el) => { el.hidden = el.dataset.show !== mode; });
+    }
+    form.addEventListener("change", (e) => {
+      sync();
+      // Le total se recalcule côté serveur dès qu'un choix qui l'influence change.
+      if (["delivery_method", "address", "pickup_point", "currency"].includes(e.target.name)) {
+        const update = form.querySelector("button[value='update']");
+        update.click();
+      }
+    });
+    sync();
+  })();
+</script>
+{% endblock %}

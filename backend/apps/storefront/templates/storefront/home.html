@@ -1,0 +1,61 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block content %}
+<div class="container">
+  <section class="hero" aria-label="Vitrine">
+    <div class="hero-copy">
+      {% if promotion %}
+        <span class="eyebrow">— Offre du moment</span>
+        <h1>{{ promotion.name }}<br>jusqu’à −{{ promotion.percent_off|floatformat:0 }} %</h1>
+      {% else %}
+        <span class="eyebrow">— Nouvelle collection</span>
+        <h1>Audace<br>& élégance</h1>
+      {% endif %}
+      <p>Des pièces pensées pour celles et ceux qui osent entreprendre, affirmer leur personnalité et poursuivre leurs ambitions.</p>
+      <span class="signature">DSJPO — De rien, je suis partie, j’ai osé.</span>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'storefront:catalog' %}">{% if promotion %}En profiter{% else %}Découvrir{% endif %} {% include "storefront/partials/icons.html" with name="arrow" %}</a>
+        {% for u in universes|slice:":1" %}<a class="btn btn-ghost" href="{% url 'storefront:category' u.category.slug %}">Univers {{ u.category.name }}</a>{% endfor %}
+      </div>
+    </div>
+    <div class="hero-media">{% if hero_image %}<img src="{{ hero_image }}" alt="">{% endif %}</div>
+    {% if not hero_image %}<span class="hero-watermark" aria-hidden="true">DSJPO</span>{% endif %}
+  </section>
+
+  {% if universes %}
+  <section class="section">
+    <div class="section-head"><h2>Nos univers</h2></div>
+    <div class="universes">
+      {% for u in universes %}
+      <a class="universe" href="{% url 'storefront:category' u.category.slug %}">
+        {% if u.image %}<img src="{{ u.image }}" alt="" loading="lazy">{% endif %}
+        <span>{{ u.category.name }} {% include "storefront/partials/icons.html" with name="arrow" %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if featured %}
+  <section class="section">
+    <div class="section-head"><h2>La sélection</h2><a class="link" href="{% url 'storefront:catalog' %}?featured=true">Tout voir</a></div>
+    <div class="grid">{% for p in featured|slice:":4" %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head"><h2>Nouveautés</h2><a class="link" href="{% url 'storefront:catalog' %}">Toute la boutique</a></div>
+    {% if newest %}
+      <div class="grid">{% for p in newest %}{% include "storefront/partials/product_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty"><h2>La boutique se prépare</h2><p class="muted">Les premières pièces arrivent bientôt.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="section promise">
+    <div>{% include "storefront/partials/icons.html" with name="truck" %}<strong>Livraison à domicile</strong><span class="muted">Dans les communes de {{ shop_city }}, avec un point de repère pour le livreur.</span></div>
+    <div>{% include "storefront/partials/icons.html" with name="store" %}<strong>Retrait gratuit</strong><span class="muted">Commandez en ligne, récupérez en boutique.</span></div>
+    <div>{% include "storefront/partials/icons.html" with name="wallet" %}<strong>CDF ou USD</strong><span class="muted">Payez dans la monnaie de votre choix, au taux du jour.</span></div>
+  </section>
+</div>
+{% endblock %}

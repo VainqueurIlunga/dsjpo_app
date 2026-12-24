@@ -1,0 +1,22 @@
+[
+    {
+        "code": "cash_on_delivery",
+        "label": "Espèces à la livraison ou au retrait",
+        "description": "Vous payez en espèces au livreur ou en boutique.",
+        "online": false,
+        "currencies": [
+            "CDF",
+            "USD"
+        ]
+    },
+    {
+        "code": "sandbox",
+        "label": "Paiement de test (sandbox)",
+        "description": "Simule un paiement en ligne. Aucun argent réel.",
+        "online": true,
+        "currencies": [
+            "CDF",
+            "USD"
+        ]
+    }
+]

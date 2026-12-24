@@ -1,0 +1,12 @@
+# Réglages d'éditeur et outils locaux
+.vscode/
+.qodo/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets : ne jamais publier
+.env
+*.jks
+*.keystore
+key.properties

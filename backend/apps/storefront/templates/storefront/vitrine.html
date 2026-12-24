@@ -1,0 +1,91 @@
+{% extends "storefront/base.html" %}
+{% load static storefront %}
+{% block title %}La vitrine — DSJPO{% endblock %}
+{% block description %}Découvrez les pièces DSJPO en 3D : les looks, le portant et les accessoires en apesanteur.{% endblock %}
+{% block og_title %}La vitrine DSJPO{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'storefront/css/turntable.css' %}"><link rel="stylesheet" href="{% static 'storefront/css/vitrine.css' %}">{% endblock %}
+{% block content %}
+<div class="vitrine" data-currency="{{ currency }}" data-api="{% url 'catalog:product-list' %}" data-add="{% url 'storefront:quick_add' %}" data-cart="{% url 'storefront:cart' %}">
+  <header class="container vitrine-head">
+    <span class="eyebrow">— La vitrine</span>
+    <h1>Osez la pièce,<br>sous tous ses angles.</h1>
+    <p class="muted">Touchez une pièce pour la faire tourner, choisir sa taille et l’ajouter au panier.</p>
+    {% if not is_empty %}
+    <nav class="scene-nav" aria-label="Scènes">
+      {% if showcase.looks %}<a href="#looks">Les looks</a>{% endif %}
+      {% if showcase.rack %}<a href="#portant">Le portant</a>{% endif %}
+      {% if showcase.floating %}<a href="#apesanteur">En apesanteur</a>{% endif %}
+    </nav>
+    {% endif %}
+  </header>
+
+  {% if is_empty %}
+  <div class="container"><div class="empty-state"><h2>La vitrine se prépare</h2><p class="muted">Les pièces arrivent bientôt. En attendant, découvrez toute la boutique.</p><a class="btn btn-primary" href="{% url 'storefront:catalog' %}">Voir la boutique</a></div></div>
+  {% endif %}
+
+  {% if showcase.looks %}
+  <section class="scene scene-looks" id="looks" aria-labelledby="looks-title">
+    <div class="container scene-title"><h2 id="looks-title">Les looks</h2><span class="muted">Choisissez une silhouette</span></div>
+    <div class="looks-stage" data-scene="looks">
+      <div class="looks-track">
+        {% for look in showcase.looks %}
+        <button type="button" class="look" data-index="{{ forloop.counter0 }}" aria-label="Voir le look {{ look.name }}">
+          <img src="{{ look.image }}" alt="{{ look.name }}" loading="lazy" draggable="false">
+          <span class="look-name">{{ look.name }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <aside class="look-panel" hidden aria-live="polite">
+        <button type="button" class="scene-back" data-close>← Tous les looks</button>
+        <h3 class="look-panel-title"></h3>
+        <ul class="look-pieces"></ul>
+      </aside>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if showcase.rack %}
+  <section class="scene scene-rack" id="portant" aria-labelledby="rack-title">
+    <div class="container scene-title"><h2 id="rack-title">Le portant</h2><span class="muted">Touchez un vêtement pour le faire tourner</span></div>
+    <div class="rack-stage" data-scene="rack">
+      <div class="rack-rail" aria-hidden="true"></div>
+      <div class="rack-items"></div>
+      <div class="focus-stage" hidden>
+        <button type="button" class="scene-back" data-close>← Retour au portant</button>
+        <div class="turntable" role="img" aria-label="Pièce en 3D : faites glisser pour la tourner"></div>
+        <p class="turn-hint muted">Faites glisser pour tourner</p>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if showcase.floating %}
+  <section class="scene scene-float" id="apesanteur" aria-labelledby="float-title">
+    <div class="container scene-title"><h2 id="float-title">En apesanteur</h2><span class="muted">Attrapez une pièce</span></div>
+    <div class="float-stage" data-scene="floating">
+      <div class="float-space"></div>
+      <div class="focus-stage" hidden>
+        <button type="button" class="scene-back" data-close>← Retour</button>
+        <div class="turntable" role="img" aria-label="Pièce en 3D : faites glisser pour la tourner"></div>
+        <div class="variant-thumbs" role="list"></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# Fiche rapide partagée par les trois scènes. #}
+  <aside class="quickbuy" hidden aria-labelledby="qb-name">
+    <button type="button" class="qb-close" aria-label="Fermer">×</button>
+    <span class="card-cat qb-cat"></span>
+    <h3 id="qb-name" class="qb-name"></h3>
+    <div class="price qb-price"></div>
+    <div class="qb-option qb-colors-wrap" hidden><span class="option-title">Couleur <span class="qb-color-name"></span></span><div class="colors qb-colors"></div></div>
+    <div class="qb-option qb-sizes-wrap" hidden><span class="option-title">Taille <span class="qb-size-name"></span></span><div class="sizes qb-sizes"></div></div>
+    <p class="stock-note qb-note" role="status"></p>
+    <button type="button" class="btn btn-blue qb-add" disabled>Ajouter au panier</button>
+    <a class="qb-link" href="#">Voir la fiche complète →</a>
+  </aside>
+</div>
+{{ showcase|json_script:"showcase-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'storefront/js/turntable.js' %}" defer></script><script src="{% static 'storefront/js/vitrine.js' %}" defer></script>{% endblock %}

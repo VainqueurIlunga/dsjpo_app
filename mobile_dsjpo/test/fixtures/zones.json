@@ -1,0 +1,79 @@
+[
+    {
+        "id": 5,
+        "city": "Lubumbashi",
+        "name": "Lubumbashi",
+        "fee": {
+            "amount": "5000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 6,
+        "city": "Lubumbashi",
+        "name": "Kampemba",
+        "fee": {
+            "amount": "6000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 7,
+        "city": "Lubumbashi",
+        "name": "Kamalondo",
+        "fee": {
+            "amount": "5000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 8,
+        "city": "Lubumbashi",
+        "name": "Kenya",
+        "fee": {
+            "amount": "6000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 9,
+        "city": "Lubumbashi",
+        "name": "Katuba",
+        "fee": {
+            "amount": "7000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 10,
+        "city": "Lubumbashi",
+        "name": "Rwashi",
+        "fee": {
+            "amount": "7000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    },
+    {
+        "id": 11,
+        "city": "Lubumbashi",
+        "name": "Annexe",
+        "fee": {
+            "amount": "9000.00",
+            "currency": "CDF"
+        },
+        "min_days": 1,
+        "max_days": 3
+    }
+]

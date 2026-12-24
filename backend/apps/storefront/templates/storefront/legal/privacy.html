@@ -1,0 +1,39 @@
+{% extends "storefront/legal/base_legal.html" %}
+{% block title %}Politique de confidentialité — DSJPO{% endblock %}
+{% block legal_title %}Politique de confidentialité{% endblock %}
+{% block legal_body %}
+<h2>1. Qui est responsable de vos données ?</h2>
+<p>DSJPO, [forme juridique], RCCM [À compléter], Id. Nat. [À compléter], dont le siège est situé [adresse à Lubumbashi]. Contact : [e-mail de contact] · [téléphone].</p>
+
+<h2>2. Données collectées</h2>
+<ul>
+  <li><strong>Compte</strong> : nom, prénom, adresse e-mail, téléphone (facultatif), mot de passe (stocké chiffré, jamais lisible).</li>
+  <li><strong>Livraison</strong> : adresses (commune, avenue, quartier, point de repère), téléphone du destinataire et, si vous le choisissez, la <strong>position GPS</strong> de l’adresse (position actuelle du téléphone ou repère placé sur la carte). La position n’est lue qu’au moment où vous le demandez, jamais en arrière-plan.</li>
+  <li><strong>Commandes</strong> : articles, montants, monnaie, mode de livraison et de paiement, historique.</li>
+  <li><strong>Paiement Mobile Money</strong> : capture d’écran du paiement, référence de transaction, numéro de l’expéditeur (facultatif). DSJPO ne reçoit jamais votre code secret Mobile Money.</li>
+  <li><strong>Technique</strong> : cookies de session et de sécurité du site (nécessaires à la connexion et au panier), jetons de connexion de l’application, préférences (monnaie, thème) enregistrées sur votre appareil.</li>
+</ul>
+
+<h2>3. Pourquoi ?</h2>
+<p>Gérer votre compte, traiter et livrer vos commandes, vérifier les paiements, vous contacter au sujet d’une commande, prévenir la fraude et respecter nos obligations comptables. DSJPO ne vend pas vos données et n’affiche pas de publicité ciblée.</p>
+
+<h2>4. Qui y a accès ?</h2>
+<ul>
+  <li>L’équipe DSJPO, selon son rôle (préparation des commandes, comptabilité, gestion). Les captures de paiement ne sont visibles que par la comptabilité et la gérance.</li>
+  <li>Le livreur, pour les informations nécessaires à la livraison (nom, téléphone, adresse, position).</li>
+  <li>Nos prestataires techniques : hébergement [Render Inc. — À confirmer], stockage des fichiers [prestataire — À compléter], envoi d’e-mails [prestataire — À compléter]. Les cartes sont fournies par OpenStreetMap, qui reçoit l’adresse IP de l’appareil qui affiche la carte.</li>
+</ul>
+
+<h2>5. Combien de temps ?</h2>
+<ul>
+  <li>Compte et adresses : jusqu’à la suppression de votre compte.</li>
+  <li>Commandes et pièces comptables : [durée légale à confirmer — 10 ans selon les règles comptables OHADA].</li>
+  <li>Captures de paiement : [durée à compléter, par exemple 12 mois], puis suppression.</li>
+</ul>
+
+<h2>6. Vos droits</h2>
+<p>Vous pouvez consulter et corriger vos informations depuis votre compte, et <a class="link" href="{% url 'storefront:account_deletion_info' %}">supprimer votre compte</a> à tout moment, dans l’application ou sur le site. Pour toute autre demande : [e-mail de contact].</p>
+
+<h2>7. Sécurité</h2>
+<p>Connexions chiffrées (HTTPS), mots de passe chiffrés, accès de l’équipe limité par rôle, captures de paiement stockées dans un espace privé non accessible publiquement.</p>
+{% endblock %}

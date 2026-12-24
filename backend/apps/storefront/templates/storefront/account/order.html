@@ -1,0 +1,74 @@
+{% extends "storefront/base.html" %}
+{% load storefront %}
+{% block title %}Commande {{ order.reference }} — DSJPO{% endblock %}
+{% block content %}
+<div class="container">
+  {% if just_placed %}
+  <section class="thanks"><span class="eyebrow">— Merci</span><h1>Votre commande est enregistrée.</h1><p style="margin:8px 0 0;opacity:.8">Numéro {{ order.reference }}. Vous pouvez suivre son avancement ici à tout moment.</p></section>
+  {% endif %}
+  <div class="page-head"><nav class="breadcrumb"><a href="{% url 'storefront:account' %}">Mon compte</a><span>›</span><span>{{ order.reference }}</span></nav><h1>Commande {{ order.reference }}</h1><p class="muted" style="margin:6px 0 0">Passée le {{ order.created_at|isodate }}</p>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><span class="status {{ order.status }}">{{ order.status_label }}</span><span class="status {{ order.payment_status }}">{{ order.payment_status_label }}</span></div></div>
+  <div class="layout-2" style="margin-top:16px">
+    <div>
+      {% with payment=order.payments.0 %}
+      {% if payment and order.payment_status == "unpaid" and order.status != "cancelled" %}
+      <div class="panel" style="margin-bottom:24px">
+        <h2>{{ payment.method_label }}</h2>
+        <p class="muted" style="margin:0">{{ payment.status_label }} · {{ payment.amount|money }}</p>
+        {% if payment.requires_proof %}
+          {% if payment.accounts %}
+          <p style="margin:14px 0 8px">Envoyez <strong>{{ payment.amount|money }}</strong> à l’un de ces numéros, avec <strong>{{ order.reference }}</strong> en motif :</p>
+          <div style="display:grid;gap:8px">{% for a in payment.accounts %}<div style="background:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><strong>{{ a.operator_label }}</strong><br><small class="muted">{{ a.account_name }}</small></span><strong style="font-size:17px;letter-spacing:.03em">{{ a.number }}</strong></div>{% endfor %}</div>
+          {% endif %}
+          {% with proof=payment.latest_proof %}
+            {% if proof.status == "submitted" %}<p class="status pending" style="margin-top:16px">Preuve envoyée · en cours de vérification</p>
+            {% elif proof.status == "rejected" %}<p class="form-error" style="margin-top:16px">Votre preuve a été refusée : {{ proof.rejection_reason }}. Vous pouvez en envoyer une nouvelle.</p>{% endif %}
+          {% endwith %}
+          {% if awaiting_proof %}
+          <form method="post" enctype="multipart/form-data" class="form-grid" style="margin-top:18px">
+            {% csrf_token %}<input type="hidden" name="action" value="proof">
+            <div class="form-grid two">
+              <div class="field"><label for="operator">Opérateur utilisé</label><select id="operator" name="operator" required>{% for value, label in operators %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="transaction_reference">Référence de transaction (SMS)</label><input id="transaction_reference" name="transaction_reference" required placeholder="Ex. : MP231118.1532.A12345"></div>
+            </div>
+            <div class="field"><label for="sender_phone">Numéro qui a envoyé l’argent (facultatif)</label><input id="sender_phone" name="sender_phone" placeholder="+243…"></div>
+            <div class="field"><label for="image">Capture du paiement</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><p class="help">JPEG, PNG ou WEBP, 5 Mo maximum. Seule l’équipe DSJPO peut la voir.</p></div>
+            <button class="btn btn-primary">Envoyer la preuve de paiement</button>
+          </form>
+          {% endif %}
+        {% elif payment.instructions %}<p>{{ payment.instructions }}</p>{% endif %}
+        {% if payment.failure_reason %}<p class="form-error">{{ payment.failure_reason }}</p>{% endif %}
+        {% if payment.checkout_url and payment.status == "pending" %}<a class="btn btn-primary" href="{{ payment.checkout_url }}" rel="noopener">Payer maintenant</a>{% endif %}
+        {% if can_retry %}
+        <form method="post" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">{% csrf_token %}
+          <select name="payment_method" class="field" style="border:0;background:#fff;border-radius:12px;padding:12px">{% for m in methods %}<option value="{{ m.code }}">{{ m.label }}</option>{% endfor %}</select>
+          <button class="btn btn-primary" name="action" value="pay">Réessayer le paiement</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <h2 style="font-size:20px;margin-bottom:12px">Articles</h2>
+      {% for line in order.items %}<div class="summary-row" style="border-bottom:1px solid var(--line);padding:14px 0"><span><strong>{{ line.quantity }} × {{ line.product_name }}</strong>{% if line.variant_label %}<br><small class="muted">{{ line.variant_label }}</small>{% endif %}</span><span>{{ line.line_total|money }}</span></div>{% endfor %}
+      <div style="max-width:420px;margin-left:auto;margin-top:12px">
+        <div class="summary-row"><span>Sous-total</span><span>{{ order.subtotal|money }}</span></div>
+        {% if order.discount.amount != "0.00" %}<div class="summary-row"><span>Réduction</span><span>− {{ order.discount|money }}</span></div>{% endif %}
+        <div class="summary-row"><span>Livraison</span><span>{% if order.shipping_fee.amount == "0.00" %}Gratuite{% else %}{{ order.shipping_fee|money }}{% endif %}</span></div>
+        <div class="summary-row total"><span>Total</span><span>{{ order.total|money }}</span></div>
+        {% if order.amount_due.currency != "CDF" %}<div class="summary-row due"><span>À payer</span><span>{{ order.amount_due|money }}</span></div>{% endif %}
+      </div>
+    </div>
+    <aside class="panel">
+      <h2>{{ order.delivery_method_label }}</h2>
+      <p style="margin:0"><strong>{{ order.recipient_name }}</strong> · {{ order.recipient_phone }}</p>
+      <p class="muted" style="margin:6px 0 0">{{ order.shipping_address }}{% if order.shipping_landmark %}<br>Repère : {{ order.shipping_landmark }}{% endif %}</p>
+      <h2 style="margin-top:26px">Suivi</h2>
+      <ul class="timeline">{% for step in order.history %}<li><span>{{ step.label }}</span><small class="muted">{{ step.created_at|isodate:"j M, H:i" }}</small></li>{% endfor %}</ul>
+      {% if order.can_cancel %}
+      <form method="post" style="margin-top:24px" onsubmit="return confirm('Annuler cette commande ? Les articles seront remis en vente.');">{% csrf_token %}<button class="btn btn-danger btn-block" name="action" value="cancel">Annuler la commande</button></form>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}
+{% block title %}Supprimer mon compte — DSJPO{% endblock %}
+{% block content %}
+<div class="container"><div class="auth">
+  <h1>Supprimer mon compte</h1>
+  <p class="muted">Vos adresses, votre panier et vos informations personnelles seront supprimés et vous ne pourrez plus vous connecter. Les commandes déjà passées sont conservées de façon anonyme pour nos obligations comptables.</p>
+  <form method="post" class="form-grid" style="margin-top:24px" onsubmit="return confirm('Supprimer définitivement votre compte DSJPO ?');">{% csrf_token %}
+    <div class="field"><label for="password">Confirmez avec votre mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-danger btn-block">Supprimer définitivement mon compte</button>
+  </form>
+  <p style="text-align:center;margin-top:20px"><a class="link" href="{% url 'storefront:account' %}">Annuler</a></p>
+</div></div>
+{% endblock %}

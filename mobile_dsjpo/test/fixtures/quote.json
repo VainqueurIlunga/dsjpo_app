@@ -1,0 +1,37 @@
+{
+    "lines": [
+        {
+            "variant": 1,
+            "quantity": 1,
+            "unit_price": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            },
+            "line_total": {
+                "amount": "56000.00",
+                "currency": "CDF"
+            }
+        }
+    ],
+    "subtotal": {
+        "amount": "56000.00",
+        "currency": "CDF"
+    },
+    "discount": {
+        "amount": "0.00",
+        "currency": "CDF"
+    },
+    "shipping_fee": {
+        "amount": "5600.00",
+        "currency": "CDF"
+    },
+    "total": {
+        "amount": "61600.00",
+        "currency": "CDF"
+    },
+    "amount_due": {
+        "amount": "22.00",
+        "currency": "USD"
+    },
+    "exchange_rate": 2800.0
+}
